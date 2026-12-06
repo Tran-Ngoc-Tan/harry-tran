@@ -105,7 +105,7 @@ export default function EditorSettings() {
             Local editing uses your checkout and Git credentials.
           </p>
         </div>
-        <Link className={styles.backLink} to="/guides/">
+        <Link className={styles.backLink} to="/pmbok-8">
           Back to documentation
         </Link>
       </header>

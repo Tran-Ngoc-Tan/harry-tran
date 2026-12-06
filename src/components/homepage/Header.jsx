@@ -165,21 +165,10 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
       { title: 'AI in Project Management', path: '/pmbok-8/ai-in-project-management', icon: 'ai', items: [] },
     ],
     mobile: [
-      { title: 'Core SDK', items: [
-        ['React Native', '/rn-core', 'react.png'],
-        ['Flutter', '/flutter-core', 'flutter.png'],
-        ['Android', '/android-core', 'kotlin.png'],
-        ['iOS', '/ios-core', 'swift.png'],
-      ] },
-      { title: 'UI Kit', items: [
-        ['React Native', '/react-native', 'react.png'],
-        ['Flutter', '/flutter', 'flutter.png'],
-        ['Android', '/android', 'kotlin.png'],
-        ['iOS', '/ios', 'swift.png'],
-      ] },
+      { title: 'Personal Finance (Coming Soon)', items: [] },
     ],
   };
-  const allLearningGroups = [...sdkGroups.web, ...sdkGroups.mobile];
+  const allLearningGroups = sdkGroups.web;
 
   const SDKMenu = () => (
     <div className="home-sdk-menu" role="region" aria-label="SDK documentation">

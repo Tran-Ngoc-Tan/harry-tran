@@ -2,7 +2,6 @@ import React from 'react';
 import Layout from '@theme/Layout';
 import Head from '@docusaurus/Head';
 import BrowserOnly from '@docusaurus/BrowserOnly';
-import { DyteSpinner } from '@dytesdk/react-ui-kit';
 import { useHistory } from '@docusaurus/router';
 import clsx from 'clsx';
 
@@ -18,7 +17,7 @@ function APIElement({ layout = 'sidebar', currentVersion = 'v1' }) {
     <BrowserOnly
       fallback={
         <div className="loading-container">
-          <DyteSpinner />
+          <span>Loading...</span>
         </div>
       }
     >
