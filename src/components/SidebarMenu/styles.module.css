@@ -17,6 +17,7 @@ html[data-theme='dark'] {
 
 .sectionsMenu {
   flex: 1;
+  width: 100%;
   line-height: 1.2;
 }
 

@@ -25,6 +25,17 @@ const blockNodeTypes = new Set([
   'toml',
   'yaml',
 ]);
+const inlineHtmlAttributes = {
+  a: new Set(['href', 'rel', 'target', 'title']),
+  br: new Set(),
+  code: new Set(),
+  del: new Set(),
+  em: new Set(),
+  img: new Set(['src', 'alt', 'title']),
+  s: new Set(),
+  strong: new Set(),
+  u: new Set(),
+};
 
 const currentIslandSources = new Map();
 const MAX_SOURCES_CACHE = 5000;
@@ -43,7 +54,51 @@ export function protectMdxSource(source) {
     .parse(source);
   const nodes = [];
 
+  function isSafeInlineHtml(node) {
+    if (node.type === 'text') return true;
+    if (node.type !== 'mdxJsxTextElement') return false;
+
+    const tagName = node.name?.toLowerCase();
+    const allowedAttributes = inlineHtmlAttributes[tagName];
+    if (!allowedAttributes) return false;
+
+    return (
+      (node.attributes || []).every(
+        (attribute) =>
+          attribute.type === 'mdxJsxAttribute' &&
+          allowedAttributes.has(attribute.name) &&
+          (typeof attribute.value === 'string' || attribute.value === null),
+      ) && (node.children || []).every(isSafeInlineHtml)
+    );
+  }
+
+  function isAlignedHtmlBlock(node) {
+    if (
+      !['mdxJsxFlowElement', 'mdxJsxTextElement'].includes(node.type) ||
+      !/^(?:p|h[1-6])$/i.test(node.name || '')
+    ) {
+      return false;
+    }
+
+    const styleAttribute = node.attributes?.find(
+      (attribute) =>
+        attribute.type === 'mdxJsxAttribute' && attribute.name === 'style',
+    );
+    const style = styleAttribute?.value;
+    const hasValidAlignment =
+      (typeof style === 'string' &&
+        /(?:^|;)\s*text-align\s*:\s*(?:center|right)\s*;?\s*$/i.test(style)) ||
+      (style?.type === 'mdxJsxAttributeValueExpression' &&
+        /^\{\s*textAlign\s*:\s*(['"])(?:center|right)\1\s*\}$/.test(
+          style.value,
+        ));
+
+    return hasValidAlignment && (node.children || []).every(isSafeInlineHtml);
+  }
+
   function collect(node) {
+    if (isAlignedHtmlBlock(node)) return;
+
     if (opaqueNodeTypes.has(node.type) && node.position) {
       nodes.push({
         type: node.type,
@@ -82,6 +137,12 @@ export function protectMdxSource(source) {
       islands.push({ placeholder, raw: node.raw });
       currentIslandSources.set(placeholder, node.raw);
     });
+
+  markdown = markdown.replace(
+    /style=\{\{\s*textAlign\s*:\s*['"](?:center|right)['"]\s*\}\}/g,
+    (attribute) =>
+      `style="text-align: ${attribute.includes('center') ? 'center' : 'right'};"`,
+  );
 
   return { markdown, islands };
 }

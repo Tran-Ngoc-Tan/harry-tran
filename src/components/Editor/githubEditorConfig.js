@@ -3,7 +3,7 @@ export const SETTINGS_STORAGE_KEY = 'github-tiptap-editor:settings';
 
 export const DEFAULT_SETTINGS = {
   owner: 'rokkiz',
-  repo: 'my-personal-branding-page',
+  repo: 'harry-tran',
   branch: 'main',
 };
 

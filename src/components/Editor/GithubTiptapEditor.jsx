@@ -1,7 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { EditorContent, useEditor } from '@tiptap/react';
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { Markdown } from '@tiptap/markdown';
+import Heading from '@tiptap/extension-heading';
+import Paragraph from '@tiptap/extension-paragraph';
+import Underline from '@tiptap/extension-underline';
+import LinkExtension from '@tiptap/extension-link';
+import Image from '@tiptap/extension-image';
+import TextAlign from '@tiptap/extension-text-align';
+import Placeholder from '@tiptap/extension-placeholder';
+import {
+  Table,
+  TableCell,
+  TableHeader,
+  TableRow,
+} from '@tiptap/extension-table';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
@@ -20,6 +33,108 @@ import {
   restoreMdxSource,
 } from './mdxSerialization';
 import styles from './GithubTiptapEditor.module.css';
+
+function escapeHtmlText(value) {
+  return String(value || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function escapeHtmlAttribute(value) {
+  return escapeHtmlText(value).replaceAll('"', '&quot;');
+}
+
+function renderInlineHtml(node) {
+  if (node.type === 'text') {
+    return (node.marks || []).reduce((content, mark) => {
+      switch (mark.type) {
+        case 'bold':
+          return `<strong>${content}</strong>`;
+        case 'code':
+          return `<code>${content}</code>`;
+        case 'italic':
+          return `<em>${content}</em>`;
+        case 'link': {
+          const attributes = [
+            ['href', mark.attrs?.href],
+            ['title', mark.attrs?.title],
+            ['target', mark.attrs?.target],
+            ['rel', mark.attrs?.rel],
+          ]
+            .filter(([, value]) => value != null && value !== '')
+            .map(([name, value]) => `${name}="${escapeHtmlAttribute(value)}"`)
+            .join(' ');
+          return `<a ${attributes}>${content}</a>`;
+        }
+        case 'strike':
+          return `<s>${content}</s>`;
+        case 'underline':
+          return `<u>${content}</u>`;
+        default:
+          return content;
+      }
+    }, escapeHtmlText(node.text));
+  }
+
+  if (node.type === 'mdxIsland') return node.attrs?.placeholder || '';
+  if (node.type === 'hardBreak') return '<br />';
+  if (node.type === 'image') {
+    const attributes = [
+      ['src', node.attrs?.src],
+      ['alt', node.attrs?.alt],
+      ['title', node.attrs?.title],
+    ]
+      .filter(([, value]) => value != null)
+      .map(([name, value]) => `${name}="${escapeHtmlAttribute(value)}"`)
+      .join(' ');
+    return `<img ${attributes} />`;
+  }
+
+  return (node.content || []).map(renderInlineHtml).join('');
+}
+
+function renderAlignedBlock(node, tagName, isMdx) {
+  const alignment = node.attrs?.textAlign;
+  if (!['center', 'right'].includes(alignment)) return null;
+  const style = isMdx
+    ? `style={{ textAlign: '${alignment}' }}`
+    : `style="text-align: ${alignment};"`;
+
+  return `<${tagName} ${style}>${(node.content || [])
+    .map(renderInlineHtml)
+    .join('')}</${tagName}>`;
+}
+
+const AlignedParagraph = Paragraph.extend({
+  addOptions() {
+    return { ...this.parent?.(), mdx: false };
+  },
+  renderMarkdown(node, helpers, context) {
+    return (
+      renderAlignedBlock(node, 'p', this.options.mdx) ??
+      this.parent?.(node, helpers, context) ??
+      ''
+    );
+  },
+});
+
+const AlignedHeading = Heading.extend({
+  addOptions() {
+    return { ...this.parent?.(), mdx: false };
+  },
+  renderMarkdown(node, helpers, context) {
+    return (
+      renderAlignedBlock(
+        node,
+        `h${node.attrs?.level || 1}`,
+        this.options.mdx,
+      ) ??
+      this.parent?.(node, helpers, context) ??
+      ''
+    );
+  },
+});
 
 function isLoopbackHost(hostname) {
   return (
@@ -42,6 +157,49 @@ function collectMdxIslands(node, islands = []) {
 function preserveLineEndings(content, reference) {
   const newline = reference.match(/\r\n|\n|\r/)?.[0] || '\n';
   return content.replace(/\r\n|\r|\n/g, newline);
+}
+
+function normalizeEditorUrl(value, allowContactLinks = false) {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+
+  const withProtocol =
+    /^[\w.-]+\.[a-z]{2,}(?::\d+)?(?:\/|$)/i.test(trimmed) &&
+    !trimmed.startsWith('.')
+      ? `https://${trimmed}`
+      : trimmed;
+
+  let url;
+  try {
+    url = new URL(withProtocol, window.location.origin);
+  } catch {
+    throw new Error('Enter a valid URL.');
+  }
+
+  const allowedProtocols = allowContactLinks
+    ? ['http:', 'https:', 'mailto:', 'tel:']
+    : ['http:', 'https:'];
+  if (!allowedProtocols.includes(url.protocol)) {
+    throw new Error('Only http(s) URLs are allowed for this item.');
+  }
+
+  return withProtocol;
+}
+
+function ToolbarButton({ label, children, active, disabled, onClick }) {
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={typeof active === 'boolean' ? active : undefined}
+      disabled={disabled}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+    >
+      {children || label}
+    </button>
+  );
 }
 
 async function localApi(path, options) {
@@ -87,7 +245,42 @@ export default function GithubTiptapEditor({ filePath, title, onClose }) {
     typeof window !== 'undefined' && isLoopbackHost(window.location.hostname);
 
   const editor = useEditor({
-    extensions: [StarterKit, MdxIsland, MdxBlockIsland, Markdown],
+    extensions: [
+      StarterKit.configure({
+        heading: false,
+        link: false,
+        paragraph: false,
+        underline: false,
+      }),
+      AlignedParagraph.configure({ mdx: isMdx }),
+      AlignedHeading.configure({ levels: [1, 2, 3, 4, 5, 6], mdx: isMdx }),
+      Underline,
+      LinkExtension.configure({
+        autolink: true,
+        linkOnPaste: true,
+        openOnClick: false,
+        defaultProtocol: 'https',
+        HTMLAttributes: {
+          rel: 'noopener noreferrer',
+          target: '_blank',
+        },
+      }),
+      Image.configure({ allowBase64: false }),
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+        alignments: ['left', 'center', 'right'],
+      }),
+      Placeholder.configure({
+        placeholder: 'Write something amazing...',
+      }),
+      Table.configure({ resizable: true }),
+      TableRow,
+      TableHeader,
+      TableCell,
+      MdxIsland,
+      MdxBlockIsland,
+      Markdown,
+    ],
     content: '',
     contentType: 'markdown',
     immediatelyRender: false,
@@ -116,6 +309,40 @@ export default function GithubTiptapEditor({ filePath, title, onClose }) {
     },
   });
   const editorSettingsUrl = useBaseUrl('/editor-settings');
+  const toolbarState = useEditorState({
+    editor,
+    selector: ({ editor: currentEditor }) => {
+      if (!currentEditor) return null;
+
+      return {
+        isParagraph: currentEditor.isActive('paragraph'),
+        headingLevel: [1, 2, 3, 4, 5, 6].find((level) =>
+          currentEditor.isActive('heading', { level }),
+        ),
+        isBold: currentEditor.isActive('bold'),
+        isItalic: currentEditor.isActive('italic'),
+        isUnderline: currentEditor.isActive('underline'),
+        isStrike: currentEditor.isActive('strike'),
+        isCode: currentEditor.isActive('code'),
+        isBulletList: currentEditor.isActive('bulletList'),
+        isOrderedList: currentEditor.isActive('orderedList'),
+        isBlockquote: currentEditor.isActive('blockquote'),
+        isCodeBlock: currentEditor.isActive('codeBlock'),
+        isLink: currentEditor.isActive('link'),
+        isAlignLeft: currentEditor.isActive({ textAlign: 'left' }),
+        isAlignCenter: currentEditor.isActive({ textAlign: 'center' }),
+        isAlignRight: currentEditor.isActive({ textAlign: 'right' }),
+        inTable: currentEditor.isActive('table'),
+        canUndo: currentEditor.can().undo(),
+        canRedo: currentEditor.can().redo(),
+        canAddRow: currentEditor.can().addRowAfter(),
+        canAddColumn: currentEditor.can().addColumnAfter(),
+        canDeleteTable: currentEditor.can().deleteTable(),
+        canMergeCells: currentEditor.can().mergeCells(),
+        canSplitCell: currentEditor.can().splitCell(),
+      };
+    },
+  });
 
   const loadContent = useCallback(
     (content, fileSha = '') => {
@@ -278,6 +505,64 @@ export default function GithubTiptapEditor({ filePath, title, onClose }) {
       setIsDirty(markdown !== savedSourceRef.current);
     }
     setMode(nextMode);
+  };
+
+  const handleSetLink = () => {
+    if (!editor) return;
+
+    const hadLink = editor.isActive('link');
+    const currentUrl = editor.getAttributes('link').href || '';
+    const input = window.prompt('Enter a link URL', currentUrl || 'https://');
+    if (input === null) return;
+
+    if (!input.trim()) {
+      editor.chain().focus().extendMarkRange('link').unsetLink().run();
+      return;
+    }
+
+    try {
+      const href = normalizeEditorUrl(input, true);
+      if (hadLink || !editor.state.selection.empty) {
+        editor.chain().focus().extendMarkRange('link').setLink({ href }).run();
+        return;
+      }
+
+      const label = window.prompt('Text to display for this link', href);
+      if (label === null || !label.trim()) return;
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: 'text',
+          text: label.trim(),
+          marks: [{ type: 'link', attrs: { href } }],
+        })
+        .run();
+    } catch (error) {
+      setNotice({
+        type: 'error',
+        message: `Could not add the link: ${describeGitHubError(error)}`,
+      });
+    }
+  };
+
+  const handleInsertImage = () => {
+    if (!editor) return;
+
+    const input = window.prompt('Enter an image URL');
+    if (input === null || !input.trim()) return;
+
+    try {
+      const src = normalizeEditorUrl(input);
+      const alt = window.prompt('Describe the image for accessibility', '');
+      if (alt === null) return;
+      editor.chain().focus().setImage({ src, alt: alt.trim() }).run();
+    } catch (error) {
+      setNotice({
+        type: 'error',
+        message: `Could not add the image: ${describeGitHubError(error)}`,
+      });
+    }
   };
 
   const handleSaveLocal = async () => {
@@ -552,76 +837,302 @@ export default function GithubTiptapEditor({ filePath, title, onClose }) {
           <div
             className={styles.toolbar}
             role="toolbar"
-            aria-label="Text formatting"
+            aria-label="Text formatting and insertion"
           >
-            <button
-              type="button"
-              aria-label="Heading level 1"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() =>
-                editor?.chain().focus().toggleHeading({ level: 1 }).run()
-              }
+            <div
+              className={styles.toolbarGroup}
+              role="group"
+              aria-label="Blocks"
             >
-              H1
-            </button>
-            <button
-              type="button"
-              aria-label="Heading level 2"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() =>
-                editor?.chain().focus().toggleHeading({ level: 2 }).run()
-              }
+              <ToolbarButton
+                label="Paragraph"
+                active={toolbarState?.isParagraph}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().setParagraph().run()}
+              />
+              {[1, 2, 3, 4, 5, 6].map((level) => (
+                <ToolbarButton
+                  key={level}
+                  label={`Heading ${level}`}
+                  active={toolbarState?.headingLevel === level}
+                  disabled={!loaded || Boolean(busy)}
+                  onClick={() =>
+                    editor?.chain().focus().toggleHeading({ level }).run()
+                  }
+                >
+                  H{level}
+                </ToolbarButton>
+              ))}
+            </div>
+            <div
+              className={styles.toolbarGroup}
+              role="group"
+              aria-label="Inline formatting"
             >
-              H2
-            </button>
-            <button
-              type="button"
-              aria-label="Bold"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() => editor?.chain().focus().toggleBold().run()}
+              <ToolbarButton
+                label="Bold"
+                active={toolbarState?.isBold}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleBold().run()}
+              >
+                <strong>B</strong>
+              </ToolbarButton>
+              <ToolbarButton
+                label="Italic"
+                active={toolbarState?.isItalic}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleItalic().run()}
+              >
+                <em>I</em>
+              </ToolbarButton>
+              <ToolbarButton
+                label="Underline"
+                active={toolbarState?.isUnderline}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleUnderline().run()}
+              >
+                <u>U</u>
+              </ToolbarButton>
+              <ToolbarButton
+                label="Strikethrough"
+                active={toolbarState?.isStrike}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleStrike().run()}
+              >
+                <s>S</s>
+              </ToolbarButton>
+              <ToolbarButton
+                label="Inline code"
+                active={toolbarState?.isCode}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleCode().run()}
+              >
+                {'</>'}
+              </ToolbarButton>
+              <ToolbarButton
+                label="Clear formatting"
+                disabled={!loaded || Boolean(busy)}
+                onClick={() =>
+                  editor?.chain().focus().unsetAllMarks().clearNodes().run()
+                }
+              />
+            </div>
+            <div
+              className={styles.toolbarGroup}
+              role="group"
+              aria-label="Blocks"
             >
-              <strong>B</strong>
-            </button>
-            <button
-              type="button"
-              aria-label="Italic"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() => editor?.chain().focus().toggleItalic().run()}
+              <ToolbarButton
+                label="Bulleted list"
+                active={toolbarState?.isBulletList}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleBulletList().run()}
+              >
+                Bullets
+              </ToolbarButton>
+              <ToolbarButton
+                label="Numbered list"
+                active={toolbarState?.isOrderedList}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() =>
+                  editor?.chain().focus().toggleOrderedList().run()
+                }
+              >
+                Numbered
+              </ToolbarButton>
+              <ToolbarButton
+                label="Blockquote"
+                active={toolbarState?.isBlockquote}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+              >
+                Quote
+              </ToolbarButton>
+              <ToolbarButton
+                label="Code block"
+                active={toolbarState?.isCodeBlock}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().toggleCodeBlock().run()}
+              >
+                Code
+              </ToolbarButton>
+              <ToolbarButton
+                label="Insert horizontal rule"
+                disabled={!loaded || Boolean(busy)}
+                onClick={() =>
+                  editor?.chain().focus().setHorizontalRule().run()
+                }
+              >
+                Rule
+              </ToolbarButton>
+              <ToolbarButton
+                label="Insert line break"
+                disabled={!loaded || Boolean(busy)}
+                onClick={() => editor?.chain().focus().setHardBreak().run()}
+              >
+                Break
+              </ToolbarButton>
+            </div>
+            <div
+              className={styles.toolbarGroup}
+              role="group"
+              aria-label="Text alignment"
             >
-              <em>I</em>
-            </button>
-            <button
-              type="button"
-              aria-label="Bulleted list"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() => editor?.chain().focus().toggleBulletList().run()}
+              <ToolbarButton
+                label="Align left"
+                active={toolbarState?.isAlignLeft}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() =>
+                  editor?.chain().focus().setTextAlign('left').run()
+                }
+              >
+                Left
+              </ToolbarButton>
+              <ToolbarButton
+                label="Align center"
+                active={toolbarState?.isAlignCenter}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() =>
+                  editor?.chain().focus().setTextAlign('center').run()
+                }
+              >
+                Center
+              </ToolbarButton>
+              <ToolbarButton
+                label="Align right"
+                active={toolbarState?.isAlignRight}
+                disabled={!loaded || Boolean(busy)}
+                onClick={() =>
+                  editor?.chain().focus().setTextAlign('right').run()
+                }
+              >
+                Right
+              </ToolbarButton>
+            </div>
+            <div
+              className={styles.toolbarGroup}
+              role="group"
+              aria-label="Insert content"
             >
-              Bullets
-            </button>
-            <button
-              type="button"
-              aria-label="Numbered list"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() => editor?.chain().focus().toggleOrderedList().run()}
+              <ToolbarButton
+                label="Add or edit link"
+                active={toolbarState?.isLink}
+                disabled={!loaded || Boolean(busy)}
+                onClick={handleSetLink}
+              >
+                Link
+              </ToolbarButton>
+              <ToolbarButton
+                label="Insert image"
+                disabled={!loaded || Boolean(busy)}
+                onClick={handleInsertImage}
+              >
+                Image
+              </ToolbarButton>
+              <ToolbarButton
+                label="Insert 3 by 3 table with header"
+                disabled={!loaded || Boolean(busy)}
+                onClick={() =>
+                  editor
+                    ?.chain()
+                    .focus()
+                    .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                    .run()
+                }
+              >
+                Table
+              </ToolbarButton>
+            </div>
+            <div
+              className={styles.toolbarGroup}
+              role="group"
+              aria-label="Table editing"
             >
-              Numbered
-            </button>
-            <button
-              type="button"
-              aria-label="Blockquote"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+              <ToolbarButton
+                label="Add table row"
+                disabled={!loaded || Boolean(busy) || !toolbarState?.canAddRow}
+                onClick={() => editor?.chain().focus().addRowAfter().run()}
+              >
+                + Row
+              </ToolbarButton>
+              <ToolbarButton
+                label="Delete table row"
+                disabled={!loaded || Boolean(busy) || !toolbarState?.inTable}
+                onClick={() => editor?.chain().focus().deleteRow().run()}
+              >
+                − Row
+              </ToolbarButton>
+              <ToolbarButton
+                label="Add table column"
+                disabled={
+                  !loaded || Boolean(busy) || !toolbarState?.canAddColumn
+                }
+                onClick={() => editor?.chain().focus().addColumnAfter().run()}
+              >
+                + Column
+              </ToolbarButton>
+              <ToolbarButton
+                label="Delete table column"
+                disabled={!loaded || Boolean(busy) || !toolbarState?.inTable}
+                onClick={() => editor?.chain().focus().deleteColumn().run()}
+              >
+                − Column
+              </ToolbarButton>
+              <ToolbarButton
+                label="Toggle table header row"
+                disabled={!loaded || Boolean(busy) || !toolbarState?.inTable}
+                onClick={() => editor?.chain().focus().toggleHeaderRow().run()}
+              >
+                Header row
+              </ToolbarButton>
+              <ToolbarButton
+                label="Merge table cells"
+                disabled={
+                  !loaded || Boolean(busy) || !toolbarState?.canMergeCells
+                }
+                onClick={() => editor?.chain().focus().mergeCells().run()}
+              >
+                Merge
+              </ToolbarButton>
+              <ToolbarButton
+                label="Split table cell"
+                disabled={
+                  !loaded || Boolean(busy) || !toolbarState?.canSplitCell
+                }
+                onClick={() => editor?.chain().focus().splitCell().run()}
+              >
+                Split
+              </ToolbarButton>
+              <ToolbarButton
+                label="Delete table"
+                disabled={
+                  !loaded || Boolean(busy) || !toolbarState?.canDeleteTable
+                }
+                onClick={() => editor?.chain().focus().deleteTable().run()}
+              >
+                Delete table
+              </ToolbarButton>
+            </div>
+            <div
+              className={styles.toolbarGroup}
+              role="group"
+              aria-label="History"
             >
-              Quote
-            </button>
-            <button
-              type="button"
-              aria-label="Code block"
-              disabled={!loaded || Boolean(busy)}
-              onClick={() => editor?.chain().focus().toggleCodeBlock().run()}
-            >
-              Code
-            </button>
+              <ToolbarButton
+                label="Undo"
+                disabled={!loaded || Boolean(busy) || !toolbarState?.canUndo}
+                onClick={() => editor?.chain().focus().undo().run()}
+              >
+                Undo
+              </ToolbarButton>
+              <ToolbarButton
+                label="Redo"
+                disabled={!loaded || Boolean(busy) || !toolbarState?.canRedo}
+                onClick={() => editor?.chain().focus().redo().run()}
+              >
+                Redo
+              </ToolbarButton>
+            </div>
           </div>
           <div className={styles.visualSurface}>
             {editor ? (

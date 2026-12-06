@@ -1,7 +1,6 @@
 import React from 'react';
 import { useHistory } from '@docusaurus/router';
 import clsx from 'clsx';
-import VersionDropdown from '@theme/NavbarItem/DocsVersionDropdownNavbarItem';
 import useGlobalData from '@docusaurus/useGlobalData';
 
 import SectionsMenu from '../SectionsMenu';
@@ -22,21 +21,18 @@ export default function SidebarMenu() {
 
   if (!sections && !groups) return null;
 
-  const handleSectionChange = (selectedSection) => {
-    if (selectedSection !== docId) {
-      const { pathname, hash } = router.location;
-      const page =
-        `/${selectedSection}/` + pathname.split('/').slice(2).join('/');
+  // Identify the selected dropdown value: match docId of current plugin
+  const getSelectedValue = (items) => {
+    const match = items.find((item) => item.docId === docId);
+    return match ? match.docId : (items[0]?.docId ?? docId);
+  };
 
-      const selectedSectionDocs = allDocs[selectedSection].versions[0].docs;
-
-      if (selectedSectionDocs.find((doc) => doc.path === page)) {
-        const path = page + (hash && hash.length > 0 ? '#' + hash : '');
-        router.push(getPrettyPath(path));
-      } else {
-        const path = selectedSectionDocs[0].path;
-        router.push(getPrettyPath(path));
-      }
+  // Navigate to the first doc of the selected plugin
+  const handleSectionChange = (selectedDocId) => {
+    if (selectedDocId === docId) return;
+    const selectedSectionDocs = allDocs[selectedDocId]?.versions[0]?.docs;
+    if (selectedSectionDocs?.length) {
+      router.push(getPrettyPath(selectedSectionDocs[0].path));
     }
   };
 
@@ -44,15 +40,10 @@ export default function SidebarMenu() {
     return (
       <div className={styles.container}>
         <SectionsMenu
-          defaultValue={docId}
+          value={getSelectedValue(sections)}
           values={sections}
           onValueChange={handleSectionChange}
           triggerClassName={styles.sectionsMenu}
-        />
-        <VersionDropdown
-          docsPluginId={docId}
-          dropdownItemsBefore={[]}
-          dropdownItemsAfter={[]}
         />
       </div>
     );
@@ -65,7 +56,8 @@ export default function SidebarMenu() {
 
         const isCurrentSection = currentSection === group.section;
 
-        const navigateToFirstSection = () => handleSectionChange(docs[0].docId);
+        const navigateToFirstSection = () =>
+          handleSectionChange(docs[0].docId);
 
         return (
           <div
@@ -87,15 +79,10 @@ export default function SidebarMenu() {
               {isCurrentSection ? (
                 <div className={styles.row}>
                   <SectionsMenu
-                    defaultValue={isCurrentSection ? docId : docs[0].id}
+                    value={getSelectedValue(docs)}
                     values={docs}
                     onValueChange={handleSectionChange}
                     triggerClassName={styles.sectionsMenu}
-                  />
-                  <VersionDropdown
-                    docsPluginId={docId}
-                    dropdownItemsBefore={[]}
-                    dropdownItemsAfter={[]}
                   />
                 </div>
               ) : (

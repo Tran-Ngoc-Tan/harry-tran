@@ -17,42 +17,44 @@ const SectionsMenu = forwardRef(
           </Select.Icon>
         </Select.Trigger>
 
-        <Select.Content
-          position="popper"
-          className={clsx('sections-menu-content', className)}
-        >
-          <Select.ScrollUpButton className="sections-menu-scrollButton">
-            <ChevronUp />
-          </Select.ScrollUpButton>
+        <Select.Portal>
+          <Select.Content
+            position="popper"
+            className={clsx('sections-menu-content', className)}
+          >
+            <Select.ScrollUpButton className="sections-menu-scrollButton">
+              <ChevronUp />
+            </Select.ScrollUpButton>
 
-          <Select.Viewport>
-            <Select.Group>
-              {values.map(({ docId, name, icon: Icon, disabled = false }) => (
-                <Select.Item
-                  value={docId}
-                  key={docId}
-                  className={clsx('sections-menu-item')}
-                  disabled={disabled}
-                >
-                  <Select.ItemText>
-                    <div className="item-text text-text-400 dark:text-white/80">
-                      {Icon && <Icon />}
-                      <span>{name}</span>
-                    </div>
-                  </Select.ItemText>
-                  <Select.ItemIndicator className="flex items-center">
-                    <Check className="item-indicator" />
-                  </Select.ItemIndicator>
-                </Select.Item>
-              ))}
-              {children}
-            </Select.Group>
-          </Select.Viewport>
+            <Select.Viewport>
+              <Select.Group>
+                {values.map(({ docId, name, icon: Icon, disabled = false }) => (
+                  <Select.Item
+                    value={docId}
+                    key={docId}
+                    className={clsx('sections-menu-item')}
+                    disabled={disabled}
+                  >
+                    <Select.ItemText>
+                      <div className="item-text text-text-400 dark:text-white/80">
+                        {Icon && <Icon />}
+                        <span>{name}</span>
+                      </div>
+                    </Select.ItemText>
+                    <Select.ItemIndicator className="flex items-center">
+                      <Check className="item-indicator" />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+                {children}
+              </Select.Group>
+            </Select.Viewport>
 
-          <Select.ScrollDownButton className="sections-menu-scrollButton">
-            <ChevronDown />
-          </Select.ScrollDownButton>
-        </Select.Content>
+            <Select.ScrollDownButton className="sections-menu-scrollButton">
+              <ChevronDown />
+            </Select.ScrollDownButton>
+          </Select.Content>
+        </Select.Portal>
       </Select.Root>
     );
   },

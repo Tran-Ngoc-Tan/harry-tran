@@ -190,15 +190,23 @@
 .toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  align-items: center;
+  gap: 6px 12px;
   padding: 7px 12px;
   border-bottom: 1px solid var(--ifm-color-emphasis-200);
   background: var(--ifm-color-emphasis-100);
 }
 
+.toolbarGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
 .toolbar button {
   min-height: 32px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 1px solid transparent;
   border-radius: 5px;
   background: transparent;
@@ -211,6 +219,16 @@
 .toolbar button:hover:not(:disabled) {
   border-color: var(--ifm-color-emphasis-300);
   background: var(--ifm-background-color);
+}
+
+.toolbar button[aria-pressed='true'] {
+  border-color: var(--ifm-color-primary);
+  background: color-mix(
+    in srgb,
+    var(--ifm-color-primary) 12%,
+    var(--ifm-background-color)
+  );
+  color: var(--ifm-color-primary);
 }
 
 .toolbar button:disabled {
@@ -293,6 +311,66 @@
 
 .proseMirror :global(a) {
   color: var(--ifm-color-primary);
+}
+
+.proseMirror :global(img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.proseMirror :global(.tableWrapper) {
+  max-width: 100%;
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+.proseMirror :global(table) {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.proseMirror :global(th),
+.proseMirror :global(td) {
+  position: relative;
+  min-width: 80px;
+  padding: 8px 10px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  vertical-align: top;
+}
+
+.proseMirror :global(th) {
+  background: var(--ifm-color-emphasis-100);
+  font-weight: 600;
+}
+
+.proseMirror :global(.selectedCell)::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: var(--ifm-color-primary);
+  content: '';
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.proseMirror :global(.column-resize-handle) {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  bottom: -2px;
+  width: 4px;
+  background: var(--ifm-color-primary);
+  pointer-events: none;
+}
+
+.proseMirror :global(p.is-editor-empty:first-child)::before {
+  float: left;
+  height: 0;
+  color: var(--ifm-color-emphasis-600);
+  content: attr(data-placeholder);
+  pointer-events: none;
 }
 
 .proseMirror :global(.mdx-island) {

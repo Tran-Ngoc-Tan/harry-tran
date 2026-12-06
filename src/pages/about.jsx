@@ -1,10 +1,9 @@
----
-hide_table_of_contents: true
----
-
-import ResumeLayout, { ResumeAvatar, ResumeDownloadButton } from '../components/homepage/ResumeLayout';
+import React from 'react';
+import ResumeLayout, { ResumeAvatar, ResumeDownloadButton, ResumeWatermark } from '../components/homepage/ResumeLayout';
 import { Award, Briefcase, Code, GitHub, Linkedin, Mail, MapPin, Phone, Target } from 'react-feather';
 
+export default function AboutPage() {
+  return (
 <ResumeLayout>
 
 <div className="resume-page-content">
@@ -36,43 +35,41 @@ import { Award, Briefcase, Code, GitHub, Linkedin, Mail, MapPin, Phone, Target }
     <div className="resume-intro">
       <p className="resume-kicker">About / Resume</p>
       <h1 id="resume-title">Hello There! <span aria-hidden="true">👋</span><br />I'm Tan (Harry) Tran</h1>
-      <p className="resume-intro-copy">
-        I drive technical delivery through clear project planning, practical Scrum practices, and close collaboration with software teams. My background spans software development, IoT, industrial automation, and technical project management.
-      </p>
+      <p className="resume-intro-copy">{"Project Manager with ~10 years leading software and technology projects end to end, from initiation through go-live and closure. Experienced in Agile, Scrum, and Hybrid delivery; multi-team and cross-border coordination; risk and change management; capacity and budget forecasting; and stakeholder reporting. PSM I certified."}</p>
       <p className="resume-status"><span aria-hidden="true" />Available for Technical PM &amp; Agile Consulting / Full-time Roles</p>
     </div>
   </section>
 
   <section className="resume-metrics" aria-label="Career highlights">
-    <div className="resume-metric"><strong>7+ Years</strong><span>Project &amp; IT Experience</span></div>
-    <div className="resume-metric"><strong>35+ Members</strong><span>Team &amp; Squad Leadership</span></div>
-    <div className="resume-metric"><strong>&lt; 5%</strong><span>Unplanned DevOps Work Achieved</span></div>
+    <div className="resume-metric"><strong>~10 Years</strong><span>Technology &amp; Project Management</span></div>
+    <div className="resume-metric"><strong>42 Members</strong><span>Across 3 squads at NAB</span></div>
     <div className="resume-metric"><strong>PSM I</strong><span>Professional Scrum Master Certified</span></div>
   </section>
 
   <section className="resume-section" aria-labelledby="resume-skills-title">
     <div className="resume-section-heading">
       <p className="resume-kicker">Capabilities</p>
-      <h2 id="resume-skills-title">Let's Explore My Skills &amp; Domain Expertise</h2>
-      <p>Methods, tools, and technical domains I use to help teams deliver with clarity and consistency.</p>
+      <h2 id="resume-skills-title">Skills &amp; Domain Expertise</h2>
+      <p>Delivery methods, management practices, and tools used across software, banking, finance, and digital transformation.</p>
     </div>
 
     <div className="resume-skills-grid">
       <article className="resume-skill-card">
         <div className="resume-skill-card-heading"><Target aria-hidden="true" /><h3>Agile &amp; Project Management</h3></div>
         <ul className="resume-skill-tags">
-          <li>Scrum</li><li>Scaled Agile</li><li>Kanban</li><li>CMMI Level 5</li>
-          <li>Risk Management</li><li>Sprint &amp; Backlog Planning</li><li>Release Coordination</li>
-          <li>Project Metrics</li><li>Stakeholder Engagement</li>
+          <li>Scrum</li><li>XP</li><li>SAFe</li><li>Kanban</li><li>Capacity Forecasting</li>
+          <li>Release Coordination</li><li>Risk Management</li><li>Delivery Metrics</li>
+          <li>Stakeholder Engagement</li><li>Project Planning &amp; Closure</li>
+          <li>Budget &amp; Cost Tracking</li><li>Change Management</li><li>Security Compliance</li>
         </ul>
       </article>
 
       <article className="resume-skill-card">
         <div className="resume-skill-card-heading"><Code aria-hidden="true" /><h3>Tech Stack &amp; Tools</h3></div>
         <ul className="resume-skill-tags">
-          <li>Jira</li><li>Confluence</li><li>DevOps Pipelines</li><li>Application Security</li>
-          <li>Data Analytics</li><li>Python</li><li>OPC UA</li><li>BLE / IoT</li>
-          <li>GE Predix</li><li>AWS</li>
+          <li>Jira</li><li>Confluence</li><li>Clarity</li><li>Excel</li><li>AI-assisted tooling</li>
+          <li>Application Security</li><li>Rally</li><li>Power BI</li><li>SNAB</li>
+          <li>Jenkins</li><li>MS Project</li><li>Azure DevOps</li><li>ServiceNow</li>
         </ul>
       </article>
     </div>
@@ -87,26 +84,27 @@ import { Award, Briefcase, Code, GitHub, Linkedin, Mail, MapPin, Phone, Target }
 
     <div className="resume-timeline">
       <article className="resume-timeline-card">
-        <div className="resume-timeline-heading"><div><p className="resume-timeline-company">NAB Innovation Centre Vietnam</p><h3>Scrum Master</h3></div><span className="resume-date">April 2024 - Present</span></div>
+        <ResumeWatermark image="/img/brand/nab-mark.png" />
+        <div className="resume-timeline-heading"><div><p className="resume-timeline-company">NAB Innovation Centre Vietnam</p><h3>Scrum Master / Project Engagement</h3></div><span className="resume-date">April 2024 - Present</span></div>
+        <p>Lead three squads—two geographically distributed DevOps teams and one Business Run team—supporting 42 people across NAB's Digital Technology Tower.</p>
         <h4>Responsibilities</h4>
         <ul>
-          <li>Served as Scrum Master for a DevOps squad and a Business Run squad of 35 members across Internet Banking and NAB Connect.</li>
-          <li>Managed squad and sprint backlogs in line with NAB delivery standards and metrics.</li>
-          <li>Tracked Big Rocks initiatives and used security dashboards to keep delivery aligned with domain objectives.</li>
-          <li>Monitored domain asset hygiene on the Critical Hygiene Framework board and addressed security risks in the squad backlog.</li>
-          <li>Coordinated cross-squad initiatives including Graviton, Canary Deployment, and NEF2.0; maintained release plans and raised risks or conflicts.</li>
+          <li>Facilitated backlog refinement and sprint planning, aligned delivery with NAB Agile standards, and coordinated release engagement and post-release follow-up.</li>
+          <li>Coordinated cross-squad dependencies, release planning, risks, and stakeholder alignment for strategic initiatives.</li>
+          <li>Forecast multi-squad capacity, resources, and demand; consolidated capacity, forecast, and timesheet tracking across Confluence, Excel, and Clarity.</li>
+          <li>Delivered the Digital Engage Mission Control Dashboard in two months, giving Engineering Managers daily visibility into security risks and remediation targets.</li>
         </ul>
         <h4>Achievements</h4>
         <ul>
-          <li>Reduced unplanned DevOps work from 15% to 10% in the first six months, then maintained it below 5% in FY25.</li>
-          <li>Increased DevOps squad delivery from 77% to 81% per sprint, reaching an average of 89% per sprint.</li>
-          <li>Recognized for planning, tracking delivery, and improving the engineering experience.</li>
+          <li>Delivered sprint commitments above 90% and kept unplanned work below 7% per sprint in FY26.</li>
+          <li>The DevOps Delivery Dashboard cut quarterly metric preparation from two days to one hour and removed two hours of manual sprint reporting.</li>
+          <li>Consolidated 25 security dashboards into Mission Control, saving Engineering Managers about one monitoring hour per day.</li>
+          <li>Recognized by Engineering Managers, team leads, and peers for improving planning, delivery tracking, and the engineering experience.</li>
         </ul>
-        <h4>Key Learnings</h4>
-        <ul><li>Progressive Elaboration and stakeholder engagement.</li><li>Scaled Agile delivery in a large corporate environment.</li><li>Application security in banking environments.</li></ul>
       </article>
 
       <article className="resume-timeline-card">
+        <ResumeWatermark image="/img/brand/parcel-perform-mark.png" />
         <div className="resume-timeline-heading"><div><p className="resume-timeline-company">Parcel Perform</p><h3>Technical Project Manager</h3></div><span className="resume-date">June 2022 - April 2024</span></div>
         <h4>Responsibilities</h4>
         <ul>
@@ -122,21 +120,23 @@ import { Award, Briefcase, Code, GitHub, Linkedin, Mail, MapPin, Phone, Target }
       </article>
 
       <article className="resume-timeline-card">
-        <div className="resume-timeline-heading"><div><p className="resume-timeline-company">FPT Software HCM</p><h3>Project Manager &amp; Scrum Master</h3></div><span className="resume-date">March 2019 - May 2022</span></div>
+        <ResumeWatermark image="/img/brand/fpt-software-mark.png" />
+        <div className="resume-timeline-heading"><div><p className="resume-timeline-company">FPT Software HCM</p><h3>Project Manager</h3></div><span className="resume-date">March 2019 - May 2022</span></div>
+        <p>Led seven end-to-end software projects in finance, e-commerce, and digital factory domains for customers in Europe and the US, managing teams of up to 25 across two concurrent projects under Waterfall, Agile/Scrum, and Hybrid models aligned with CMMI Level 5.</p>
         <h4>Responsibilities</h4>
         <ul>
-          <li>Managed teams of up to 25 members across two projects at a time and contributed to seven projects in finance, e-commerce, and digital factory domains.</li>
-          <li>Managed project planning, execution, and closure to deliver on time, within scope, and within budget.</li>
-          <li>Worked with stakeholders to confirm technical feasibility and measured EE, Leakage, Correction Cost, Defect Rate, and Timeliness.</li>
-          <li>Traveled to customer sites in Europe and the United States for requirements gathering, deployment, training, and user acceptance testing.</li>
+          <li>Defined project scope, goals, success criteria, and technical feasibility with customers and business stakeholders.</li>
+          <li>Built project plans for schedules, resources, budgets, estimates, risks, quality targets, and delivery metrics.</li>
+          <li>Led requirements gathering at customer sites in Europe and the US, keeping requirements traceable through design, development, and testing.</li>
+          <li>Led cross-functional teams through execution, UAT, deployment, user training, handover, post-release support, and project closure.</li>
+          <li>Reported status to customers and FPT management, ran lessons-learned reviews, and coached two junior project managers.</li>
         </ul>
         <h4>Achievements</h4>
-        <ul><li>Named Best Performer in 2019 and 2020.</li><li>Earned the PSM I certificate in 2020.</li><li>Coached two sub-project managers.</li></ul>
-        <h4>Key Learnings</h4>
-        <ul><li>Waterfall and Agile software development models.</li><li>Software development processes aligned to CMMI Level 5.</li></ul>
+        <ul><li>Delivered all seven projects on time and within scope, saving 5–7% of budget on each.</li><li>Named Best Performer in 2019 and 2020.</li><li>Earned the PSM I certification in 2020.</li></ul>
       </article>
 
       <article className="resume-timeline-card">
+        <ResumeWatermark image="/img/brand/fpt-software-mark.png" />
         <div className="resume-timeline-heading"><div><p className="resume-timeline-company">FPT Software HCM</p><h3>Senior Software Developer</h3></div><span className="resume-date">April 2018 - March 2019</span></div>
         <ul>
           <li>Worked onsite at a customer factory in the United States, researching ways to transfer data from legacy factory tools to the Predix cloud.</li>
@@ -169,3 +169,5 @@ import { Award, Briefcase, Code, GitHub, Linkedin, Mail, MapPin, Phone, Target }
 </div>
 
 </ResumeLayout>
+  );
+}

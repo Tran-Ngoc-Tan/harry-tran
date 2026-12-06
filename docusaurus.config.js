@@ -7,11 +7,11 @@ const code_themes = {
   dark: themes.dracula,
 };
 
-const baseUrl = '/my-personal-branding-page/';
+const baseUrl = '/harry-tran/';
 
 const editUrl =
   process.env.NODE_ENV === 'production'
-    ? 'https://github.com/rokkiz/my-personal-branding-page/tree/main/'
+    ? 'https://github.com/rokkiz/harry-tran/tree/main/'
     : `${pathToFileURL(path.resolve(__dirname, '..')).href}/`;
 
 const withBaseUrl = (assetPath) => `${baseUrl}${assetPath.replace(/^\//, '')}`;
@@ -130,16 +130,58 @@ const docs = [
     },
   },
 
-  // Web Core
+  // PMBOK 8 — root landing
   {
-    id: 'introduction-to-project-management',
-    path: 'docs/introduction-to-project-management',
-    routeBasePath: '/introduction-to-project-management',
-    versions: {
-      current: {
-        label: '2.x.x',
-      },
-    },
+    id: 'pmbok-8',
+    path: 'docs/pmbok-8',
+    routeBasePath: '/pmbok-8',
+  },
+
+  // PMBOK 8 — topic plugins (each has its own sidebar)
+  {
+    id: 'pmbok-8-intro',
+    path: 'docs/pmbok-8-intro',
+    routeBasePath: '/pmbok-8/introduction-to-project-management',
+  },
+  {
+    id: 'pmbok-8-terms',
+    path: 'docs/pmbok-8-terms',
+    routeBasePath: '/pmbok-8/project-management-terms',
+  },
+  {
+    id: 'pmbok-8-principles',
+    path: 'docs/pmbok-8-principles',
+    routeBasePath: '/pmbok-8/project-management-principles',
+  },
+  {
+    id: 'pmbok-8-approaches',
+    path: 'docs/pmbok-8-approaches',
+    routeBasePath: '/pmbok-8/project-approaches',
+  },
+  {
+    id: 'pmbok-8-performance',
+    path: 'docs/pmbok-8-performance',
+    routeBasePath: '/pmbok-8/project-performance-domains',
+  },
+  {
+    id: 'pmbok-8-ittos',
+    path: 'docs/pmbok-8-ittos',
+    routeBasePath: '/pmbok-8/project-common-ittos',
+  },
+  {
+    id: 'pmbok-8-processes',
+    path: 'docs/pmbok-8-processes',
+    routeBasePath: '/pmbok-8/project-processes',
+  },
+  {
+    id: 'pmbok-8-agile',
+    path: 'docs/pmbok-8-agile',
+    routeBasePath: '/pmbok-8/agile-mindset-and-leadership',
+  },
+  {
+    id: 'pmbok-8-ai',
+    path: 'docs/pmbok-8-ai',
+    routeBasePath: '/pmbok-8/ai-in-project-management',
   },
   // React Web Core
   {
@@ -355,12 +397,13 @@ const plugins = [
         if (path.startsWith('/project-performance-domains')) {
           return [path.replace('/project-performance-domains', '/ui-kit')];
         }
-        if (path === '/introduction-to-project-management') {
-          return ['/web-core'];
+        if (path === '/pmbok-8') {
+          return ['/introduction-to-project-management', '/web-core'];
         }
-        if (path.startsWith('/introduction-to-project-management')) {
+        if (path.startsWith('/pmbok-8')) {
           return [
-            path.replace('/introduction-to-project-management', '/web-core'),
+            path.replace('/pmbok-8', '/introduction-to-project-management'),
+            path.replace('/pmbok-8', '/web-core'),
           ];
         }
         if (path.startsWith('/web-core/livestreaming')) {
@@ -655,24 +698,6 @@ const config = {
             type: 'search',
             position: 'right',
           },
-          {
-            label: 'Quickstart',
-            to: '/introduction-to-project-management',
-            position: 'right',
-            className: 'navbar-quickstart',
-          },
-          {
-            label: 'Book a demo',
-            href: 'https://dyte.io/schedule-demo',
-            position: 'right',
-            className: 'navbar-book-demo',
-          },
-          {
-            label: 'Sign Up',
-            href: 'https://dev.dyte.io/register',
-            position: 'right',
-            className: 'dev-portal-signup dev-portal-link',
-          },
         ],
       },
       footer: {
@@ -797,7 +822,10 @@ module.exports = {
   title: 'Tan (Harry) Tran | Technical Project Manager',
   url: 'https://rokkiz.github.io', // Bắt buộc phải là https://<username>.github.io
   baseUrl, // Bắt buộc phải trùng tên Repo và CÓ 2 DẤU GẠCH CHÉO ở đầu và cuối
-  projectName: 'my-personal-branding-page', // Tên repo GitHub của bạn
+  projectName: 'harry-tran', // Tên repo GitHub của bạn
   organizationName: 'rokkiz', // Username GitHub của bạn
   trailingSlash: false,
+  customFields: {
+    showMyLearning: process.env.NODE_ENV !== 'production',
+  },
 };

@@ -7,11 +7,11 @@ export default function ResumeLayout({ children }) {
   return (
     <Layout
       title="Resume | Tan Ngoc Tran"
-      description="Professional experience, achievements, and education for Tan Ngoc Tran."
+      description="Technical project management experience, achievements, and education for Tan Ngoc Tran."
       wrapperClassName="homepage resume-page flex min-h-screen flex-col bg-slate-950 font-sans"
       noFooter
     >
-      <Header showThemeToggle />
+      <Header showThemeToggle showResumeLink={false} />
       <main className="resume-main">
         <article className="resume-document">{children}</article>
       </main>
@@ -24,17 +24,22 @@ export default function ResumeLayout({ children }) {
 }
 
 export function ResumeAvatar() {
-  const imageUrl = useBaseUrl('/img/brand/coach_hero.jpg');
+  const imageUrl = useBaseUrl('/img/brand/harry_hero_cutout2.png');
   return <img src={imageUrl} alt="Tan Ngoc Tran (Harry Tran)" />;
 }
 
+export function ResumeWatermark({ image }) {
+  const imageUrl = useBaseUrl(image);
+  return <img className="resume-company-watermark" src={imageUrl} alt="" aria-hidden="true" />;
+}
+
 export function ResumeDownloadButton() {
-  const cvUrl = useBaseUrl('/cv/Tan-Ngoc-Tran-CV-Feb-2025.pdf');
+  const cvUrl = useBaseUrl('/cv/Tan-Ngoc-Tran-CV-Dec-2026.pdf');
   return (
     <a
       className="resume-download-button"
       href={cvUrl}
-      download="Tan-Ngoc-Tran-CV-Feb-2025.pdf"
+      download="Tan-Ngoc-Tran-CV-Dec-2026.pdf"
     >
       <span>Download CV</span>
       <span aria-hidden="true">↓</span>

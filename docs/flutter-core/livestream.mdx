@@ -6,10 +6,10 @@ tags:
   - livestream
 ---
 
-## Introduction
+<h1 style={{ textAlign: 'right' }}>Introduction</h1>
 
 - Livestreaming is often used for events, such as concerts, conferences, and sports games, as well as for online classes, gaming, and social media platforms.
-- Dyte uses LHLS to deliver low latency one way streams.
+- <p style={{ textAlign: 'right' }}>Dyte uses LHLS to deliver low latency one way streams.</p>
 - The Interactive Livestream product delivers interactivity via chat, polls, reactions etc.
 - Viewer can also be pulled in the livestream by the host using Stage Management APIs \[ref: [here](/flutter-core/stage-management/introduction)\].
 
@@ -129,17 +129,7 @@ dyteClient.addLivestreamEventsListener(LivestreamListener());
 
 Here are a list of events the livestream listener emits:
 
-| **Event**                 | **Description**                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `onLiveStreamStateUpdate` | Emitted when a livestream state is updated. It contains the updated livestream state in the payload.         |
-| `onViewerCountUpdated`    | Emitted when a viewer count of a livestream is updated. It contains the updated viewer count in the payload. |
-| `onStageCountUpdated`     | Emitted when a participants on stage changes. It contains the updated viewer count in the payload.           |
-| `onLiveStreamStarting`    | Emitted when livestream state is updated to _DyteLivestreamStatus.Starting_                                  |
-| `onLiveStreamStarted`     | Emitted when livestream state is updated to _DyteLivestreamStatus.Started_                                   |
-| `onLiveStreamEnding`      | Emitted when livestream state is updated to _DyteLivestreamStatus.Ending_                                    |
-| `onLiveStreamEnded`       | Emitted when livestream state is updated to _DyteLivestreamStatus.Ended_                                     |
-| `onLiveStreamErrored`     | Emitted when livestream state is updated to _DyteLivestreamStatus.Errored_                                   |
-
 <head>
   <title>Flutter Core Livestreaming</title>
 </head>
+

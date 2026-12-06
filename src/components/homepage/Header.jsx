@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
+import Head from '@docusaurus/Head';
 import { useColorMode } from '@docusaurus/theme-common';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 
 function ThemeToggle() {
   const { colorMode, setColorMode } = useColorMode();
@@ -135,7 +137,9 @@ function SDKDocLink({ path, icon, children, onClick }) {
   );
 }
 
-export default function Header({ showThemeToggle = false }) {
+export default function Header({ showThemeToggle = false, showResumeLink = true }) {
+  const { siteConfig } = useDocusaurusContext();
+  const showMyLearning = siteConfig.customFields?.showMyLearning !== false;
   const homeHref = useBaseUrl('/');
   const resumeHref = useBaseUrl('/about');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -150,15 +154,15 @@ export default function Header({ showThemeToggle = false }) {
 
   const sdkGroups = {
     web: [
-      { title: 'Introduction to Project Management', path: '/introduction-to-project-management', icon: 'introduction', items: [] },
-      { title: 'Project Management Terms', path: '/project-management-terms', icon: 'terms', items: [] },
-      { title: 'Project Management Principles', path: '/project-management-principles', icon: 'principles', items: [] },
-      { title: 'Project Approaches', path: '/project-approaches', icon: 'approaches', items: [] },
-      { title: 'Project Performance Domains', path: '/project-performance-domains', icon: 'performance', items: [] },
-      { title: 'Project Common ITTOs', icon: 'ittos', items: [] },
-      { title: 'Project Processes', icon: 'processes', items: [] },
-      { title: 'Agile Mindset and Leadership', icon: 'agile', items: [] },
-      { title: 'AI in Project Management', icon: 'ai', items: [] },
+      { title: 'Introduction to Project Management', path: '/pmbok-8/introduction-to-project-management', icon: 'introduction', items: [] },
+      { title: 'Project Management Terms', path: '/pmbok-8/project-management-terms', icon: 'terms', items: [] },
+      { title: 'Project Management Principles', path: '/pmbok-8/project-management-principles', icon: 'principles', items: [] },
+      { title: 'Project Approaches', path: '/pmbok-8/project-approaches', icon: 'approaches', items: [] },
+      { title: 'Project Performance Domains', path: '/pmbok-8/project-performance-domains', icon: 'performance', items: [] },
+      { title: 'Project Common ITTOs', path: '/pmbok-8/project-common-ittos', icon: 'ittos', items: [] },
+      { title: 'Project Processes', path: '/pmbok-8/project-processes', icon: 'processes', items: [] },
+      { title: 'Agile Mindset and Leadership', path: '/pmbok-8/agile-mindset-and-leadership', icon: 'agile', items: [] },
+      { title: 'AI in Project Management', path: '/pmbok-8/ai-in-project-management', icon: 'ai', items: [] },
     ],
     mobile: [
       { title: 'Core SDK', items: [
@@ -199,7 +203,7 @@ export default function Header({ showThemeToggle = false }) {
         ))}
         <a
           className="home-sdk-menu__link"
-          href="http://localhost:3000/my-personal-branding-page/api#/"
+          href="http://localhost:3000/harry-tran/api#/"
           onClick={() => setSdkMenuOpen(false)}
         >
           <SDKIcon name="resources/web.svg" />
@@ -245,71 +249,89 @@ export default function Header({ showThemeToggle = false }) {
   );
 
   return (
-    <header className="home-header">
-      <div className="home-header__inner">
-        <a href={homeHref} className="flex items-center gap-3 group text-decoration-none">
-          <div className="home-header__monogram">HT</div>
-          <div>
-            <span className="home-header__name">Tan (Harry) Tran</span>
-            <span className="home-header__subtitle">Technical Project Manager</span>
-          </div>
-        </a>
-
-        <div className="home-header__actions">
-          <nav className="home-header__nav" aria-label="Main navigation">
-            {navigationItems.map((item) => <a key={item.name} href={item.href}>{item.name}</a>)}
-            <div
-              className="home-sdk-dropdown"
-              onMouseLeave={() => setSdkMenuOpen(false)}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) setSdkMenuOpen(false);
-              }}
-            >
-              <SDKMenuButton />
-              {sdkMenuOpen && <SDKMenu />}
+    <>
+      <Head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+      </Head>
+      <header className="home-header">
+        <div className="home-header__inner">
+          <a href={homeHref} className="flex items-center gap-3 group text-decoration-none">
+            <div className="home-header__monogram">HT</div>
+            <div>
+              <span className="home-header__name">Tan (Harry) Tran</span>
+              <span className="home-header__subtitle">Technical Project Manager</span>
             </div>
-            <a href={resumeHref} className="home-header__cta">
-              View my Resume
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </a>
-          </nav>
-
-          <button
-            type="button"
-            className="home-header__menu-toggle"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="home-mobile-navigation"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              {mobileMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
-          {showThemeToggle && <BrowserOnly>{() => <ThemeToggle />}</BrowserOnly>}
-        </div>
-      </div>
-
-      {mobileMenuOpen && (
-        <nav id="home-mobile-navigation" className="home-header__mobile-nav" aria-label="Mobile navigation">
-          {navigationItems.map((item) => (
-            <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)}>{item.name}</a>
-          ))}
-          <div className="home-sdk-mobile">
-            <SDKMenuButton />
-            {sdkMenuOpen && <SDKMenu />}
-          </div>
-          <a href={resumeHref} className="home-header__cta" onClick={() => setMobileMenuOpen(false)}>
-            View my Resume
           </a>
-        </nav>
-      )}
-    </header>
+
+          <div className="home-header__actions">
+            <nav className="home-header__nav" aria-label="Main navigation">
+              {navigationItems.map((item) => <a key={item.name} href={item.href}>{item.name}</a>)}
+              {showMyLearning && (
+                <div
+                  className="home-sdk-dropdown"
+                  onMouseLeave={() => setSdkMenuOpen(false)}
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) setSdkMenuOpen(false);
+                  }}
+                >
+                  <SDKMenuButton />
+                  {sdkMenuOpen && <SDKMenu />}
+                </div>
+              )}
+              {showResumeLink && (
+                <a href={resumeHref} className="home-header__cta">
+                  View my Resume
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </a>
+              )}
+            </nav>
+
+            <button
+              type="button"
+              className="home-header__menu-toggle"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="home-mobile-navigation"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                {mobileMenuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
+            {showThemeToggle && <BrowserOnly>{() => <ThemeToggle />}</BrowserOnly>}
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <nav id="home-mobile-navigation" className="home-header__mobile-nav" aria-label="Mobile navigation">
+            {navigationItems.map((item) => (
+              <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)}>{item.name}</a>
+            ))}
+            {showMyLearning && (
+              <div className="home-sdk-mobile">
+                <SDKMenuButton />
+                {sdkMenuOpen && <SDKMenu />}
+              </div>
+            )}
+            {showResumeLink && (
+              <a href={resumeHref} className="home-header__cta" onClick={() => setMobileMenuOpen(false)}>
+                View my Resume
+              </a>
+            )}
+          </nav>
+        )}
+      </header>
+    </>
   );
 }
