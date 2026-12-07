@@ -28,9 +28,12 @@ export function ResumeAvatar() {
   return <img src={imageUrl} alt="Tan Ngoc Tran (Harry Tran)" />;
 }
 
-export function ResumeWatermark({ image }) {
+export function ResumeWatermark({ image, className = '' }) {
   const imageUrl = useBaseUrl(image);
-  return <img className="resume-company-watermark" src={imageUrl} alt="" aria-hidden="true" />;
+  const classes = className
+    ? `resume-company-watermark ${className}`
+    : 'resume-company-watermark';
+  return <img className={classes} src={imageUrl} alt="" aria-hidden="true" />;
 }
 
 export function ResumeDownloadButton() {

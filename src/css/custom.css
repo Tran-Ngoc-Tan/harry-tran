@@ -2878,6 +2878,7 @@ body:has(.resume-page) main.container.margin-vert--lg {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   border-radius: 1.5rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   text-align: center;
@@ -2913,22 +2914,12 @@ body:has(.resume-page) main.container.margin-vert--lg {
 }
 
 .resume-profile-role {
-  max-width: 24rem;
-  margin: 0.25rem 0 0.8rem !important;
+  max-width: none;
+  margin: 0.25rem 0 1.4rem !important;
   color: #cbd5e1;
   font-size: 0.92rem;
   font-weight: 600;
   line-height: 1.55;
-}
-
-.resume-profile-location {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin: 0 0 1.2rem !important;
-  color: #94a3b8;
-  font-size: 0.82rem;
 }
 
 .resume-profile-location svg,
@@ -2941,22 +2932,28 @@ body:has(.resume-page) main.container.margin-vert--lg {
 
 .resume-profile-links {
   display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
   width: 100%;
-  gap: 0.35rem;
-  margin-bottom: 1.35rem;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0;
   text-align: left;
 }
 
+.resume-profile-location,
 .resume-profile-links a,
 .resume-social-unavailable {
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 0.7rem;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  margin: 0 !important;
   border-radius: 0.65rem;
-  padding: 0.55rem 0.7rem;
+  padding: 0.35rem 0.45rem;
   color: #cbd5e1;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
   text-decoration: none;
 }
 
@@ -2966,6 +2963,7 @@ body:has(.resume-page) main.container.margin-vert--lg {
   color: #fff;
 }
 
+.resume-profile-location span,
 .resume-profile-links a span,
 .resume-social-unavailable span {
   overflow-wrap: anywhere;
@@ -3005,6 +3003,12 @@ body:has(.resume-page) main.container.margin-vert--lg {
   filter: brightness(1.1);
   text-decoration: none;
   transform: translateY(-1px);
+}
+
+.resume-intro .resume-download-button {
+  width: auto;
+  margin-top: 0;
+  padding: 0.75rem 1.4rem;
 }
 
 .resume-intro {
@@ -3208,14 +3212,19 @@ body:has(.resume-page) main.container.margin-vert--lg {
 .resume-company-watermark {
   position: absolute;
   top: 50%;
-  right: 1.5rem;
+  right: calc(1.5rem + min(42%, 18rem));
   z-index: 0;
-  width: min(28%, 12rem);
-  max-height: 72%;
+  width: min(50.4%, 21.6rem);
+  max-height: 85%;
   object-fit: contain;
   opacity: 0.1;
   pointer-events: none;
-  transform: translateY(-50%);
+  transform: translate(50%, -50%);
+}
+
+.resume-company-watermark--nab {
+  width: min(84%, 36rem);
+  max-height: 95%;
 }
 
 .resume-timeline-card > :not(.resume-company-watermark) {
@@ -3243,6 +3252,28 @@ body:has(.resume-page) main.container.margin-vert--lg {
   justify-content: space-between;
   gap: 0.75rem 1.25rem;
   margin-bottom: 1rem;
+}
+
+.resume-timeline-heading--subrole {
+  margin-top: 1.35rem;
+}
+
+.resume-timeline-date-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.resume-timeline-date-group .resume-date {
+  margin: 0;
+}
+
+.resume-duration {
+  color: #94a3b8;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .resume-timeline-company {
@@ -3273,6 +3304,13 @@ body:has(.resume-page) main.container.margin-vert--lg {
 .resume-timeline-card ul {
   margin: 0.45rem 0 0.85rem;
   padding-left: 1.25rem;
+}
+
+.resume-timeline-card > p {
+  margin: 0.25rem 0 0.9rem;
+  color: #cbd5e1;
+  font-size: 0.91rem;
+  line-height: 1.65;
 }
 
 .resume-timeline-card li {
@@ -3387,6 +3425,12 @@ body:has(.resume-page) main.container.margin-vert--lg {
   }
 }
 
+@media (max-width: 480px) {
+  .resume-profile-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .image-213 {
   width: 16px;
   height: 16px;
@@ -3426,8 +3470,8 @@ body:has(.resume-page) main.container.margin-vert--lg {
 /* CSS for hello bar ends*/
 
 .resume-page {
-  --martyn-font-heading: 'Montserrat', sans-serif;
-  --martyn-font-body: 'Roboto', sans-serif;
+  --martyn-font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  --martyn-font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --resume-canvas: #020617;
   --resume-panel: #0f172a;
   --resume-panel-raised: rgb(15 23 42 / 88%);
@@ -3553,13 +3597,14 @@ html[data-theme='light'] body:has(.resume-page) {
 }
 
 .resume-page .resume-profile-role,
+.resume-page .resume-profile-location,
 .resume-page .resume-profile-links a,
+.resume-page .resume-timeline-card > p,
 .resume-page .resume-timeline-card li,
 .resume-page .resume-education-card span {
   color: var(--resume-body);
 }
 
-.resume-page .resume-profile-location,
 .resume-page .resume-metric span,
 .resume-page .resume-section-heading > p:last-child,
 .resume-page .resume-education-card p {
@@ -3648,10 +3693,25 @@ html[data-theme='light'] body:has(.resume-page) {
   color: var(--resume-accent-strong);
 }
 
+.resume-page .resume-timeline-card p strong,
+.resume-page .resume-timeline-card li strong {
+  color: var(--resume-accent-strong);
+  font-weight: 700;
+}
+
+.resume-page .resume-timeline-card li strong.resume-item-label {
+  color: var(--resume-heading);
+  font-weight: 700;
+}
+
 .resume-page .resume-date {
   border-color: var(--resume-accent-border);
   background: var(--resume-accent-soft);
   color: var(--resume-accent);
+}
+
+.resume-page .resume-duration {
+  color: var(--resume-muted);
 }
 
 .resume-page .resume-footer {
