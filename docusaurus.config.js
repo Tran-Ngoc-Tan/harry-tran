@@ -11,7 +11,7 @@ const baseUrl = '/harry-tran/';
 
 const editUrl =
   process.env.NODE_ENV === 'production'
-    ? 'https://github.com/rokkiz/harry-tran/tree/main/'
+    ? 'https://github.com/tran-ngoc-tan/harry-tran/tree/main/'
     : `${pathToFileURL(path.resolve(__dirname, '..')).href}/`;
 
 const withBaseUrl = (assetPath) => `${baseUrl}${assetPath.replace(/^\//, '')}`;
@@ -62,7 +62,7 @@ const meta = {
   title: 'Harry Tran',
   tagline:
     'Explore comprehensive documentation for Dyte, including guides, references, and best practices.',
-  url: 'https://rokkiz.github.io',
+  url: 'https://tran-ngoc-tan.github.io',
   baseUrl,
   favicon: 'ht-favicon.svg',
   onBrokenLinks: 'warn',
@@ -500,10 +500,10 @@ const config = {
 module.exports = {
   ...config,
   title: 'Tan (Harry) Tran | Technical Project Manager',
-  url: 'https://rokkiz.github.io', // Bắt buộc phải là https://<username>.github.io
+  url: 'https://tran-ngoc-tan.github.io', // Bắt buộc phải là https://<username>.github.io
   baseUrl, // Bắt buộc phải trùng tên Repo và CÓ 2 DẤU GẠCH CHÉO ở đầu và cuối
   projectName: 'harry-tran', // Tên repo GitHub của bạn
-  organizationName: 'rokkiz', // Username GitHub của bạn
+  organizationName: 'tran-ngoc-tan', // Username GitHub của bạn
   trailingSlash: false,
   customFields: {
     showMyLearning: process.env.NODE_ENV !== 'production',

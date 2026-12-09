@@ -2,7 +2,7 @@ export const TOKEN_STORAGE_KEY = 'github-tiptap-editor:pat';
 export const SETTINGS_STORAGE_KEY = 'github-tiptap-editor:settings';
 
 export const DEFAULT_SETTINGS = {
-  owner: 'rokkiz',
+  owner: 'tran-ngoc-tan',
   repo: 'harry-tran',
   branch: 'main',
 };
