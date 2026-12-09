@@ -7,6 +7,7 @@ import TabItem from '@theme/TabItem';
 import ColorCode from '../components/ColorCode';
 import ColorPalette from '../components/ColorPalette';
 import VideoPlayer from '../components/VideoPlayer';
+import YouTubeEmbed from '../components/YouTubeEmbed';
 import InfoTooltip from '../components/InfoTooltip';
 import PropsTable from '../components/PropsTable';
 import ComponentsGrid from '../components/ComponentsGrid';
@@ -24,6 +25,7 @@ export default {
   color: ColorCode,
   ColorPalette,
   VideoPlayer,
+  YouTubeEmbed,
   InfoTooltip,
   PropsTable,
   ComponentsGrid,
