@@ -39,10 +39,24 @@ const inlineHtmlAttributes = {
 
 const currentIslandSources = new Map();
 const MAX_SOURCES_CACHE = 5000;
+let dynamicIslandCounter = 0;
 
 export function getMdxIslandSource(placeholder) {
   if (!placeholder || typeof placeholder !== 'string') return undefined;
   return currentIslandSources.get(placeholder.trim());
+}
+
+export function registerMdxIsland(raw, kind = 'block') {
+  const prefix = kind === 'block' ? 'MDXBLOCK' : 'MDXINLINE';
+  const nonce = Math.random().toString(36).slice(2, 10);
+  const placeholder = `${prefix}_${nonce}_${dynamicIslandCounter++}_END`;
+  currentIslandSources.set(placeholder, raw);
+  return { placeholder, raw };
+}
+
+export function updateMdxIslandSource(placeholder, raw) {
+  if (!placeholder || typeof placeholder !== 'string') return;
+  currentIslandSources.set(placeholder.trim(), raw);
 }
 
 export function protectMdxSource(source) {

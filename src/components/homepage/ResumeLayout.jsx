@@ -24,7 +24,7 @@ export default function ResumeLayout({ children }) {
 }
 
 export function ResumeAvatar() {
-  const imageUrl = useBaseUrl('/img/brand/harry_hero_cutout2.png');
+  const imageUrl = useBaseUrl('/img/brand/harry_avatar.jpg');
   return <img src={imageUrl} alt="Tan Ngoc Tran (Harry Tran)" />;
 }
 

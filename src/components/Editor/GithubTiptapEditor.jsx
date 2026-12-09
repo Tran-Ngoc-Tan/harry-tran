@@ -18,7 +18,12 @@ import {
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 
-import { MdxBlockIsland, MdxIsland } from './MdxIslandExtension';
+import { parseYouTubeInput } from '../YouTubeEmbed';
+import {
+  MdxBlockIsland,
+  MdxIsland,
+  buildYouTubeEmbedTag,
+} from './MdxIslandExtension';
 import {
   DEFAULT_SETTINGS,
   SETTINGS_STORAGE_KEY,
@@ -30,6 +35,7 @@ import {
 import {
   getMdxIslandSource,
   protectMdxSource,
+  registerMdxIsland,
   restoreMdxSource,
 } from './mdxSerialization';
 import styles from './GithubTiptapEditor.module.css';
@@ -565,6 +571,42 @@ export default function GithubTiptapEditor({ filePath, title, onClose }) {
     }
   };
 
+  const handleInsertYouTube = () => {
+    if (!editor || !isMdx) return;
+
+    const input = window.prompt('Enter a YouTube URL (video or Shorts)', '');
+    if (input === null || !input.trim()) return;
+
+    const { videoId } = parseYouTubeInput(input);
+    if (!videoId) {
+      setNotice({
+        type: 'error',
+        message: 'Enter a valid YouTube video or Shorts URL.',
+      });
+      return;
+    }
+
+    const titleInput = window.prompt(
+      'Optional video title (leave blank for default)',
+      '',
+    );
+    if (titleInput === null) return;
+
+    const raw = buildYouTubeEmbedTag({
+      url: input.trim(),
+      title: titleInput.trim(),
+    });
+    const { placeholder } = registerMdxIsland(raw, 'block');
+    editor
+      .chain()
+      .focus()
+      .insertContent({
+        type: 'mdxBlockIsland',
+        attrs: { raw, placeholder },
+      })
+      .run();
+  };
+
   const handleSaveLocal = async () => {
     if (!isLocalEnvironment || !loaded || !isDirty) return;
     setBusy('save');
@@ -1028,6 +1070,17 @@ export default function GithubTiptapEditor({ filePath, title, onClose }) {
                 onClick={handleInsertImage}
               >
                 Image
+              </ToolbarButton>
+              <ToolbarButton
+                label={
+                  isMdx
+                    ? 'Insert YouTube video'
+                    : 'YouTube embed is only available in MDX files'
+                }
+                disabled={!loaded || Boolean(busy) || !isMdx}
+                onClick={handleInsertYouTube}
+              >
+                YouTube
               </ToolbarButton>
               <ToolbarButton
                 label="Insert 3 by 3 table with header"

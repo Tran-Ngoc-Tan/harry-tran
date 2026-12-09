@@ -1,6 +1,42 @@
 const { themes } = require('prism-react-renderer');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const sitePageConfig = require('./config.json');
+
+const isRemote =
+  process.env.SITE_ENV === 'remote' ||
+  (process.env.SITE_ENV !== 'local' && process.env.GITHUB_ACTIONS === 'true');
+const activeEnv = isRemote ? 'remote' : 'local';
+const envConfig = sitePageConfig.environments?.[activeEnv] ?? {};
+
+const isPageEnabled = (key) => envConfig.pages?.[key] !== false;
+const isDocEnabled = (docId) => envConfig.docs?.[docId] !== false;
+
+const defaultPageExcludes = [
+  '**/_*.{js,jsx,ts,tsx,md,mdx}',
+  '**/_*/**',
+  '**/*.test.{js,jsx,ts,tsx}',
+  '**/__tests__/**',
+];
+
+const pageExcludeMap = {
+  index: 'index.{js,jsx,ts,tsx,md,mdx}',
+  about: 'about.{js,jsx,ts,tsx,md,mdx}',
+  'my-personal-branding-page':
+    'my-personal-branding-page.{js,jsx,ts,tsx,md,mdx}',
+  faq: 'faq.{js,jsx,ts,tsx,md,mdx}',
+  'getting-started': 'getting-started.{js,jsx,ts,tsx,md,mdx}',
+  'release-notes': 'release-notes/**',
+  editor: 'editor.{js,jsx,ts,tsx,md,mdx}',
+  'editor-settings': 'editor-settings.{js,jsx,ts,tsx,md,mdx}',
+};
+
+const pageExcludes = [
+  ...defaultPageExcludes,
+  ...Object.entries(pageExcludeMap)
+    .filter(([key]) => !isPageEnabled(key))
+    .map(([, glob]) => glob),
+];
 
 const code_themes = {
   light: themes.github,
@@ -75,43 +111,12 @@ const meta = {
 
 /** @type {import('@docusaurus/plugin-content-docs').Options[]} */
 const docs = [
-  // Web UI Kits
-  {
-    id: 'project-performance-domains',
-    path: 'docs/project-performance-domains',
-    routeBasePath: '/project-performance-domains',
-    versions: {
-      current: {
-        label: '1.x.x',
-      },
-    },
-  },
-  {
-    id: 'project-management-principles',
-    path: 'docs/project-management-principles',
-    routeBasePath: '/project-management-principles',
-    versions: {
-      current: {
-        label: '1.x.x',
-      },
-    },
-  },
-  {
-    id: 'project-approaches',
-    path: 'docs/project-approaches',
-    routeBasePath: '/project-approaches',
-    versions: {
-      current: {
-        label: '1.x.x',
-      },
-    },
-  },
-
   // PMBOK 8 — root landing
   {
     id: 'pmbok-8',
     path: 'docs/pmbok-8',
     routeBasePath: '/pmbok-8',
+    sidebarPath: require.resolve('./sidebars-pmbok-8.js'),
   },
 
   // PMBOK 8 — topic plugins (each has its own sidebar)
@@ -160,29 +165,15 @@ const docs = [
     path: 'docs/pmbok-8-ai',
     routeBasePath: '/pmbok-8/ai-in-project-management',
   },
-  // React Web Core
-  {
-    id: 'project-management-terms',
-    path: 'docs/project-management-terms',
-    routeBasePath: '/project-management-terms',
-    versions: {
-      current: {
-        label: '2.x.x',
-      },
-    },
-  },
 ];
 
 /** @type {import('@docusaurus/plugin-content-docs').Options} */
 const defaultSettings = {
   breadcrumbs: true,
   editUrl,
-  showLastUpdateTime: true,
+  showLastUpdateTime: process.env.GITHUB_ACTIONS !== 'true',
   sidebarCollapsible: true,
-  remarkPlugins: [
-    [require('@docusaurus/remark-plugin-npm2yarn'), { sync: true }],
-    prefixRootRelativeMdxAssetUrls,
-  ],
+  remarkPlugins: [prefixRootRelativeMdxAssetUrls],
   sidebarPath: require.resolve('./sidebars-default.js'),
 };
 
@@ -208,58 +199,18 @@ function create_doc_plugin({
 const { webpackPlugin } = require('./plugins/webpack-plugin.cjs');
 const tailwindPlugin = require('./plugins/tailwind-plugin.cjs');
 const localEditorApiPlugin = require('./plugins/local-editor-api.cjs');
-const docs_plugins = docs.map((doc) => create_doc_plugin(doc));
+const docs_plugins = docs
+  .filter((doc) => isDocEnabled(doc.id))
+  .map((doc) => create_doc_plugin(doc));
 
 const plugins = [
   tailwindPlugin,
   ...docs_plugins,
   webpackPlugin,
   localEditorApiPlugin,
-  [
-    '@docusaurus/plugin-client-redirects',
-    {
-      createRedirects(path) {
-        if (path === '/project-management-terms') {
-          return ['/react-web-core'];
-        }
-        if (path.startsWith('/project-management-terms')) {
-          return [path.replace('/project-management-terms', '/react-web-core')];
-        }
-        if (path === '/project-management-principles') {
-          return ['/react-ui-kit'];
-        }
-        if (path.startsWith('/project-management-principles')) {
-          return [
-            path.replace('/project-management-principles', '/react-ui-kit'),
-          ];
-        }
-        if (path === '/project-approaches') {
-          return ['/angular-ui-kit'];
-        }
-        if (path.startsWith('/project-approaches')) {
-          return [path.replace('/project-approaches', '/angular-ui-kit')];
-        }
-        if (path === '/project-performance-domains') {
-          return ['/ui-kit'];
-        }
-        if (path.startsWith('/project-performance-domains')) {
-          return [path.replace('/project-performance-domains', '/ui-kit')];
-        }
-        if (path === '/pmbok-8') {
-          return ['/introduction-to-project-management', '/web-core'];
-        }
-        if (path.startsWith('/pmbok-8')) {
-          return [
-            path.replace('/pmbok-8', '/introduction-to-project-management'),
-            path.replace('/pmbok-8', '/web-core'),
-          ];
-        }
-        return undefined; // Return a falsy value: no redirect created
-      },
-    },
-  ],
 ];
 
+const { buildPmbokDropdownHTML } = require('./plugins/pmbok-dropdown.cjs');
 const fs = require('fs');
 const sdksHTML = prefixRootRelativePaths(
   fs.readFileSync('./src/snippets/sdks.html', 'utf-8'),
@@ -267,6 +218,11 @@ const sdksHTML = prefixRootRelativePaths(
 const resourcesHTML = prefixRootRelativePaths(
   fs.readFileSync('./src/snippets/resources.html', 'utf-8'),
 );
+const pmbokHTML = buildPmbokDropdownHTML({
+  topics: docs.filter((doc) => doc.id !== 'pmbok-8' && isDocEnabled(doc.id)),
+  rootDir: __dirname,
+  prefixRootRelativePaths,
+});
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -292,11 +248,11 @@ const config = {
       ({
         docs: false,
         blog: false,
+        pages: {
+          exclude: pageExcludes,
+        },
         theme: {
-          customCss: [
-            require.resolve('./src/css/custom.css'),
-            require.resolve('./src/css/api-reference.css'),
-          ],
+          customCss: [require.resolve('./src/css/custom.css')],
         },
         sitemap: {
           ignorePatterns: ['**/tags/**', '/api/*'],
@@ -332,11 +288,23 @@ const config = {
           width: '101px',
         },
         items: [
-          {
-            label: 'PMBOK 8',
-            to: '/pmbok-8',
-            className: 'guides-top-header',
-          },
+          ...(isDocEnabled('pmbok-8')
+            ? [
+                {
+                  label: 'PMBOK 8',
+                  type: 'dropdown',
+                  to: '/pmbok-8',
+                  className: 'dyte-dropdown pmbok-dropdown',
+                  items: [
+                    {
+                      type: 'html',
+                      value: pmbokHTML,
+                      className: 'dyte-dropdown',
+                    },
+                  ],
+                },
+              ]
+            : []),
           {
             label: 'SDKs',
             type: 'dropdown',
@@ -348,10 +316,6 @@ const config = {
                 className: 'dyte-dropdown',
               },
             ],
-          },
-          {
-            label: 'REST API',
-            to: '/api/',
           },
           {
             label: 'Resources',
@@ -369,10 +333,14 @@ const config = {
             label: 'Support',
             to: 'https://dyte.io/contact?type=docs',
           },
-          {
-            label: 'Editor settings',
-            to: '/editor-settings',
-          },
+          ...(isPageEnabled('editor-settings')
+            ? [
+                {
+                  label: 'Editor settings',
+                  to: '/editor-settings',
+                },
+              ]
+            : []),
 
           {
             type: 'search',
@@ -506,6 +474,9 @@ module.exports = {
   organizationName: 'tran-ngoc-tan', // Username GitHub của bạn
   trailingSlash: false,
   customFields: {
-    showMyLearning: process.env.NODE_ENV !== 'production',
+    activeEnv,
+    showMyLearning: envConfig.features?.showMyLearning ?? !isRemote,
+    enabledPages: envConfig.pages ?? {},
+    enabledDocs: envConfig.docs ?? {},
   },
 };

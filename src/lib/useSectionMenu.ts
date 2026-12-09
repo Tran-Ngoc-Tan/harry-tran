@@ -1,11 +1,22 @@
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useRouteContext from '@docusaurus/useRouteContext';
 import { SECTIONS, SECTION_GROUPS } from '../sections';
 
 export function useSectionMenu() {
+  const { siteConfig } = useDocusaurusContext();
+  const enabledDocs = (siteConfig.customFields?.enabledDocs ?? {}) as Record<
+    string,
+    boolean
+  >;
+  const activeSections = SECTIONS.filter(
+    (item) => enabledDocs[item.docId] !== false,
+  );
   const routeContext = useRouteContext();
   const docId = routeContext.plugin.id;
 
-  const currentSection = SECTIONS.find((item) => item.docId === docId)?.section;
+  const currentSection = activeSections.find(
+    (item) => item.docId === docId,
+  )?.section;
 
   if (currentSection) {
     for (const sections of SECTION_GROUPS) {
@@ -16,7 +27,9 @@ export function useSectionMenu() {
           groups: sections.map((section) => {
             return {
               ...section,
-              docs: SECTIONS.filter((item) => item.section === section.section),
+              docs: activeSections.filter(
+                (item) => item.section === section.section,
+              ),
             };
           }),
         };
@@ -26,7 +39,7 @@ export function useSectionMenu() {
     return {
       docId,
       currentSection,
-      sections: SECTIONS.filter(
+      sections: activeSections.filter(
         (section) => section.section === currentSection,
       ),
     };

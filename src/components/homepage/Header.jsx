@@ -140,6 +140,9 @@ function SDKDocLink({ path, icon, children, onClick }) {
 export default function Header({ showThemeToggle = false, showResumeLink = true }) {
   const { siteConfig } = useDocusaurusContext();
   const showMyLearning = siteConfig.customFields?.showMyLearning !== false;
+  const enabledDocs = siteConfig.customFields?.enabledDocs ?? {};
+  const enabledPages = siteConfig.customFields?.enabledPages ?? {};
+  const canShowResume = showResumeLink && enabledPages?.about !== false;
   const homeHref = useBaseUrl('/');
   const resumeHref = useBaseUrl('/about');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -154,16 +157,16 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
 
   const sdkGroups = {
     web: [
-      { title: 'Introduction to Project Management', path: '/pmbok-8/introduction-to-project-management', icon: 'introduction', items: [] },
-      { title: 'Project Management Terms', path: '/pmbok-8/project-management-terms', icon: 'terms', items: [] },
-      { title: 'Project Management Principles', path: '/pmbok-8/project-management-principles', icon: 'principles', items: [] },
-      { title: 'Project Approaches', path: '/pmbok-8/project-approaches', icon: 'approaches', items: [] },
-      { title: 'Project Performance Domains', path: '/pmbok-8/project-performance-domains', icon: 'performance', items: [] },
-      { title: 'Project Common ITTOs', path: '/pmbok-8/project-common-ittos', icon: 'ittos', items: [] },
-      { title: 'Project Processes', path: '/pmbok-8/project-processes', icon: 'processes', items: [] },
-      { title: 'Agile Mindset and Leadership', path: '/pmbok-8/agile-mindset-and-leadership', icon: 'agile', items: [] },
-      { title: 'AI in Project Management', path: '/pmbok-8/ai-in-project-management', icon: 'ai', items: [] },
-    ],
+      { docId: 'pmbok-8-intro', title: 'Introduction to Project Management', path: '/pmbok-8/introduction-to-project-management', icon: 'introduction', items: [] },
+      { docId: 'pmbok-8-terms', title: 'Project Management Terms', path: '/pmbok-8/project-management-terms', icon: 'terms', items: [] },
+      { docId: 'pmbok-8-principles', title: 'Project Management Principles', path: '/pmbok-8/project-management-principles', icon: 'principles', items: [] },
+      { docId: 'pmbok-8-approaches', title: 'Project Approaches', path: '/pmbok-8/project-approaches', icon: 'approaches', items: [] },
+      { docId: 'pmbok-8-performance', title: 'Project Performance Domains', path: '/pmbok-8/project-performance-domains', icon: 'performance', items: [] },
+      { docId: 'pmbok-8-ittos', title: 'Project Common ITTOs', path: '/pmbok-8/project-common-ittos', icon: 'ittos', items: [] },
+      { docId: 'pmbok-8-processes', title: 'Project Processes', path: '/pmbok-8/project-processes', icon: 'processes', items: [] },
+      { docId: 'pmbok-8-agile', title: 'Agile Mindset and Leadership', path: '/pmbok-8/agile-mindset-and-leadership', icon: 'agile', items: [] },
+      { docId: 'pmbok-8-ai', title: 'AI in Project Management', path: '/pmbok-8/ai-in-project-management', icon: 'ai', items: [] },
+    ].filter((item) => enabledDocs?.[item.docId] !== false),
     mobile: [
       { title: 'Personal Finance (Coming Soon)', items: [] },
     ],
@@ -272,7 +275,7 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
                   {sdkMenuOpen && <SDKMenu />}
                 </div>
               )}
-              {showResumeLink && (
+              {canShowResume && (
                 <a href={resumeHref} className="home-header__cta">
                   View my Resume
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -313,7 +316,7 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
                 {sdkMenuOpen && <SDKMenu />}
               </div>
             )}
-            {showResumeLink && (
+            {canShowResume && (
               <a href={resumeHref} className="home-header__cta" onClick={() => setMobileMenuOpen(false)}>
                 View my Resume
               </a>

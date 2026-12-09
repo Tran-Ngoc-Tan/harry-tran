@@ -395,6 +395,55 @@
   cursor: default;
 }
 
+.proseMirror :global(.mdx-youtube-block) {
+  margin: 0.9em 0;
+  overflow: hidden;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color, var(--ifm-background-color));
+}
+
+.proseMirror :global(.mdx-youtube-header) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  background: var(--ifm-color-emphasis-100);
+  font-size: 12px;
+}
+
+.proseMirror :global(.mdx-youtube-meta) {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ifm-font-color-base);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proseMirror :global(.mdx-youtube-actions) {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.proseMirror :global(.mdx-youtube-actions button) {
+  padding: 2px 8px;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 4px;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.proseMirror :global(.mdx-youtube-actions button:hover) {
+  background: var(--ifm-color-emphasis-200);
+}
+
 .savedTime {
   margin: 0;
   padding: 0 16px 12px;

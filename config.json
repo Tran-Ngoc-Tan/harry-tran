@@ -1,0 +1,58 @@
+{
+  "environments": {
+    "local": {
+      "pages": {
+        "index": true,
+        "about": true,
+        "my-personal-branding-page": true,
+        "faq": true,
+        "getting-started": true,
+        "release-notes": true,
+        "editor": true,
+        "editor-settings": true
+      },
+      "docs": {
+        "pmbok-8": true,
+        "pmbok-8-intro": true,
+        "pmbok-8-terms": true,
+        "pmbok-8-principles": true,
+        "pmbok-8-approaches": true,
+        "pmbok-8-performance": true,
+        "pmbok-8-ittos": true,
+        "pmbok-8-processes": true,
+        "pmbok-8-agile": true,
+        "pmbok-8-ai": true
+      },
+      "features": {
+        "showMyLearning": true
+      }
+    },
+    "remote": {
+      "pages": {
+        "index": true,
+        "about": true,
+        "my-personal-branding-page": false,
+        "faq": false,
+        "getting-started": false,
+        "release-notes": false,
+        "editor": false,
+        "editor-settings": false
+      },
+      "docs": {
+        "pmbok-8": true,
+        "pmbok-8-intro": true,
+        "pmbok-8-terms": true,
+        "pmbok-8-principles": true,
+        "pmbok-8-approaches": true,
+        "pmbok-8-performance": true,
+        "pmbok-8-ittos": true,
+        "pmbok-8-processes": true,
+        "pmbok-8-agile": true,
+        "pmbok-8-ai": true
+      },
+      "features": {
+        "showMyLearning": false
+      }
+    }
+  }
+}

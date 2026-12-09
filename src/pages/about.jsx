@@ -40,7 +40,7 @@ export default function AboutPage() {
 
     <div className="resume-intro">
       <p className="resume-kicker">About / Resume</p>
-      <h1 id="resume-title">Hello There! <span aria-hidden="true">👋</span><br />I'm Tan (Harry) Tran</h1>
+      <h1 id="resume-title">Hello!<br />I'm Tan (Harry) Tran</h1>
       <p className="resume-intro-copy">{"Project Manager with ~10 years leading software and technology projects end to end, from initiation through go-live and closure. Experienced in Agile, Scrum, and Hybrid delivery; multi-team and cross-border coordination; risk and change management; capacity and budget forecasting; and stakeholder reporting. PSM I certified."}</p>
       <ResumeDownloadButton />
     </div>

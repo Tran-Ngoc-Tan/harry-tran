@@ -1,8 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
 import {
-  ReactIcon,
-  AngularIcon,
-  HTMLIcon,
   IntroductionIcon,
   TermsIcon,
   PrinciplesIcon,
@@ -27,27 +24,6 @@ export type Section = { docId: string } & (
 );
 
 const SECTIONS: Section[] = [
-  // Web SDKs
-  // - web-ui-kit
-  {
-    name: 'Web Components',
-    docId: 'project-performance-domains',
-    icon: HTMLIcon,
-    section: 'web-ui-kit',
-  },
-  {
-    name: 'React UI Kit',
-    docId: 'project-management-principles',
-    icon: ReactIcon,
-    section: 'web-ui-kit',
-  },
-  {
-    name: 'Angular UI Kit',
-    docId: 'project-approaches',
-    icon: AngularIcon,
-    section: 'web-ui-kit',
-  },
-
   // PMBOK 8 topic plugins — each has its own docId & sidebar
   // All share section 'pmbok-8-topics' (not in SECTION_GROUPS → shows as simple dropdown)
   {
@@ -113,15 +89,6 @@ export type SectionsGroup = {
   className?: string;
 };
 
-const SECTION_GROUPS: SectionsGroup[][] = [
-  [
-    {
-      name: 'UI Kit',
-      section: 'web-ui-kit',
-      description:
-        'Use our pre-built UI components as a base to build on top of.',
-    },
-  ],
-];
+const SECTION_GROUPS: SectionsGroup[][] = [];
 
 export { SECTIONS, SECTION_GROUPS };
