@@ -8,12 +8,12 @@ import HeroSection from '../components/homepage/HeroSection';
 export default function Homepage() {
   return (
     <Layout
-      description="Unlock the Leader Within. Scale your business, align high-performance teams, and build sustainable executive momentum with James David."
+      description="Technical Project Manager & Scrum Master empowering engineering teams, optimizing Agile workflows, and delivering high-impact IT projects with measurable metrics."
       wrapperClassName="homepage home-one-page flex min-h-0 flex-col"
       noFooter
     >
       <Head>
-        <meta name="keywords" content="Business Coach, Executive Coaching, Leadership Mentor, Founder Scaling, Business Growth Roadmap" />
+        <meta name="keywords" content="Tan Tran, Harry Tran, Technical Project Manager, Scrum Master, Agile Delivery, IT Project Management, PMBOK, AI Innovation" />
       </Head>
 
       <Header showThemeToggle />

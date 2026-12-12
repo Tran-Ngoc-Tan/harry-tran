@@ -97,7 +97,7 @@ const prefixRootRelativePaths = (html) =>
 const meta = {
   title: 'Harry Tran',
   tagline:
-    'Explore comprehensive documentation for Dyte, including guides, references, and best practices.',
+    'Technical Project Manager & Scrum Master — Driving tech delivery through data-driven & AI innovation.',
   url: 'https://tran-ngoc-tan.github.io',
   baseUrl,
   favicon: 'ht-favicon.svg',
@@ -267,7 +267,7 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      image: 'img/dyte-docs-card.png',
+      image: 'img/og-landing-card.png',
       colorMode: {
         defaultMode: 'light',
         respectPrefersColorScheme: true,
