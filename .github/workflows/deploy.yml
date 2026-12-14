@@ -32,6 +32,8 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Build website
+        env:
+          DEPLOY_TARGET: github-pages
         run: npm run build
 
       - name: Upload artifact

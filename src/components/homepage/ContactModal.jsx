@@ -115,7 +115,13 @@ export default function ContactModal({ isOpen, onClose }) {
     setErrorFallbackEmail(false);
 
     try {
-      const response = await fetch('/api/contact', {
+      const contactApiUrl =
+        typeof window !== 'undefined' &&
+        window.location.hostname.endsWith('.github.io')
+          ? 'https://tranngoctan.io.vn/api/contact'
+          : '/api/contact';
+
+      const response = await fetch(contactApiUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

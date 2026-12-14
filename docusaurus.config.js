@@ -12,6 +12,17 @@ const isRemote =
 const activeEnv = isRemote ? 'remote' : 'local';
 const envConfig = sitePageConfig.environments?.[activeEnv] ?? {};
 
+const isGitHubPages =
+  process.env.DEPLOY_TARGET === 'github-pages' ||
+  (process.env.DEPLOY_TARGET !== 'cloudflare' &&
+    process.env.GITHUB_ACTIONS === 'true');
+
+const siteUrl =
+  process.env.SITE_URL ||
+  (isGitHubPages
+    ? 'https://tran-ngoc-tan.github.io'
+    : 'https://tranngoctan.io.vn');
+
 const isPageEnabled = (key) => envConfig.pages?.[key] !== false;
 const isDocEnabled = (docId) => envConfig.docs?.[docId] !== false;
 
@@ -46,7 +57,10 @@ const code_themes = {
   dark: themes.dracula,
 };
 
-const baseUrl = '/';
+const rawBaseUrl =
+  process.env.BASE_URL || (isGitHubPages ? '/harry-tran/' : '/');
+const trimmedBaseUrl = rawBaseUrl.replace(/^\/+|\/+$/g, '');
+const baseUrl = trimmedBaseUrl ? `/${trimmedBaseUrl}/` : '/';
 
 const editUrl =
   process.env.NODE_ENV === 'production'
@@ -101,7 +115,7 @@ const meta = {
   title: 'Harry Tran',
   tagline:
     'Technical Project Manager & Scrum Master — Driving tech delivery through data-driven & AI innovation.',
-  url: 'https://tranngoctan.io.vn',
+  url: siteUrl,
   baseUrl,
   favicon: 'ht-favicon.svg',
   onBrokenLinks: 'warn',
@@ -471,7 +485,7 @@ const config = {
 module.exports = {
   ...config,
   title: 'Tan (Harry) Tran | Technical Project Manager',
-  url: 'https://tranngoctan.io.vn',
+  url: siteUrl,
   baseUrl,
   projectName: 'harry-tran', // Tên repo GitHub của bạn
   organizationName: 'tran-ngoc-tan', // Username GitHub của bạn
