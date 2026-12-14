@@ -5,6 +5,12 @@
     "directory": "./build",
     "not_found_handling": "404-page"
   },
+  "routes": [
+    {
+      "pattern": "tranngoctan.io.vn",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {

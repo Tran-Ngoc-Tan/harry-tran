@@ -5,7 +5,10 @@ const sitePageConfig = require('./config.json');
 
 const isRemote =
   process.env.SITE_ENV === 'remote' ||
-  (process.env.SITE_ENV !== 'local' && process.env.GITHUB_ACTIONS === 'true');
+  (process.env.SITE_ENV !== 'local' &&
+    (process.env.GITHUB_ACTIONS === 'true' ||
+      process.env.WORKERS_CI === '1' ||
+      process.env.CI === 'true'));
 const activeEnv = isRemote ? 'remote' : 'local';
 const envConfig = sitePageConfig.environments?.[activeEnv] ?? {};
 
@@ -43,7 +46,7 @@ const code_themes = {
   dark: themes.dracula,
 };
 
-const baseUrl = '/harry-tran/';
+const baseUrl = '/';
 
 const editUrl =
   process.env.NODE_ENV === 'production'
@@ -98,7 +101,7 @@ const meta = {
   title: 'Harry Tran',
   tagline:
     'Technical Project Manager & Scrum Master — Driving tech delivery through data-driven & AI innovation.',
-  url: 'https://tran-ngoc-tan.github.io',
+  url: 'https://tranngoctan.io.vn',
   baseUrl,
   favicon: 'ht-favicon.svg',
   onBrokenLinks: 'warn',
@@ -468,8 +471,8 @@ const config = {
 module.exports = {
   ...config,
   title: 'Tan (Harry) Tran | Technical Project Manager',
-  url: 'https://tran-ngoc-tan.github.io', // Bắt buộc phải là https://<username>.github.io
-  baseUrl, // Bắt buộc phải trùng tên Repo và CÓ 2 DẤU GẠCH CHÉO ở đầu và cuối
+  url: 'https://tranngoctan.io.vn',
+  baseUrl,
   projectName: 'harry-tran', // Tên repo GitHub của bạn
   organizationName: 'tran-ngoc-tan', // Username GitHub của bạn
   trailingSlash: false,
