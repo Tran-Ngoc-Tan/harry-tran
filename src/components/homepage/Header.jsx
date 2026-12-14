@@ -4,6 +4,7 @@ import Head from '@docusaurus/Head';
 import { useColorMode } from '@docusaurus/theme-common';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import ContactModal from './ContactModal';
 
 function ThemeToggle() {
   const { colorMode, setColorMode } = useColorMode();
@@ -148,6 +149,7 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sdkMenuOpen, setSdkMenuOpen] = useState(false);
   const [sdkPlatform, setSdkPlatform] = useState('web');
+  const [contactOpen, setContactOpen] = useState(false);
   const navigationItems = [
     { name: 'Home', href: '#' },
     { name: 'Success Stories', href: '#success-stories' },
@@ -262,7 +264,25 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
 
           <div className="home-header__actions">
             <nav className="home-header__nav" aria-label="Main navigation">
-              {navigationItems.map((item) => <a key={item.name} href={item.href}>{item.name}</a>)}
+              {navigationItems.map((item) =>
+                item.name === 'Contact' ? (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className={contactOpen ? 'is-contact-active' : undefined}
+                    aria-haspopup="dialog"
+                    aria-expanded={contactOpen}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setContactOpen(true);
+                    }}
+                  >
+                    {item.name}
+                  </a>
+                ) : (
+                  <a key={item.name} href={item.href}>{item.name}</a>
+                ),
+              )}
               {showMyLearning && (
                 <div
                   className="home-sdk-dropdown"
@@ -307,9 +327,26 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
 
         {mobileMenuOpen && (
           <nav id="home-mobile-navigation" className="home-header__mobile-nav" aria-label="Mobile navigation">
-            {navigationItems.map((item) => (
-              <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)}>{item.name}</a>
-            ))}
+            {navigationItems.map((item) =>
+              item.name === 'Contact' ? (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className={contactOpen ? 'is-contact-active' : undefined}
+                  aria-haspopup="dialog"
+                  aria-expanded={contactOpen}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setMobileMenuOpen(false);
+                    setContactOpen(true);
+                  }}
+                >
+                  {item.name}
+                </a>
+              ) : (
+                <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)}>{item.name}</a>
+              ),
+            )}
             {showMyLearning && (
               <div className="home-sdk-mobile">
                 <SDKMenuButton />
@@ -324,6 +361,7 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
           </nav>
         )}
       </header>
+      <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
     </>
   );
 }

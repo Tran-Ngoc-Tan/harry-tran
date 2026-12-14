@@ -1,14 +1,30 @@
 {
   "name": "harry-tran",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-14",
   "assets": {
     "directory": "./build",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
   "routes": [
     {
       "pattern": "tranngoctan.io.vn",
       "custom_domain": true
+    }
+  ],
+  "vars": {
+    "CONTACT_FROM_EMAIL": "contact@tranngoctan.io.vn",
+    "CONTACT_FROM_NAME": "Harry Tran Website",
+    "CONTACT_TO_EMAIL": "tan.tran1992@outlook.com",
+    "ALLOWED_ORIGINS": "https://tranngoctan.io.vn,http://localhost:3000,http://127.0.0.1:3000"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "tan.tran1992@outlook.com",
+      "remote": true
     }
   ],
   "observability": {

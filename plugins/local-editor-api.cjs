@@ -187,7 +187,8 @@ async function handleRequest(request, response, next) {
 
   if (
     url.pathname !== '/api/doc-local' &&
-    url.pathname !== '/api/doc-git-push'
+    url.pathname !== '/api/doc-git-push' &&
+    url.pathname !== '/api/contact'
   ) {
     next();
     return;
@@ -253,6 +254,72 @@ async function handleRequest(request, response, next) {
         branch,
         filePath: file.repoPath,
       });
+      return;
+    }
+
+    if (url.pathname === '/api/contact' && request.method === 'POST') {
+      const body = await readJson(request);
+      if (typeof body?.website === 'string' && body.website.trim().length > 0) {
+        sendJson(response, 200, { ok: true, localPreview: true });
+        return;
+      }
+
+      const name =
+        typeof body?.name === 'string'
+          ? body.name.replace(/[\r\n]+/g, ' ').trim()
+          : '';
+      const email =
+        typeof body?.email === 'string'
+          ? body.email.replace(/[\r\n]+/g, ' ').trim()
+          : '';
+      const phone =
+        typeof body?.phone === 'string'
+          ? body.phone.replace(/[\r\n]+/g, ' ').trim()
+          : '';
+      const message =
+        typeof body?.message === 'string' ? body.message.trim() : '';
+
+      if (!name || name.length > 120) {
+        sendJson(response, 400, {
+          ok: false,
+          error: 'Please provide your name (1-120 characters).',
+        });
+        return;
+      }
+
+      if (
+        !email ||
+        email.length < 3 ||
+        email.length > 254 ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      ) {
+        sendJson(response, 400, {
+          ok: false,
+          error: 'Please provide a valid email address.',
+        });
+        return;
+      }
+
+      if (phone.length > 40) {
+        sendJson(response, 400, {
+          ok: false,
+          error: 'Phone number must be 40 characters or fewer.',
+        });
+        return;
+      }
+
+      if (!message || message.length > 5000) {
+        sendJson(response, 400, {
+          ok: false,
+          error: 'Please enter a message (1-5000 characters).',
+        });
+        return;
+      }
+
+      console.info(
+        `[local-dev /api/contact] From: ${name} <${email}> | Phone: ${phone || 'Not provided'} | Message: ${message}`,
+      );
+      sendJson(response, 200, { ok: true, localPreview: true });
       return;
     }
 
