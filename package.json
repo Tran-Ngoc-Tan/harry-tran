@@ -59,6 +59,7 @@
   "devDependencies": {
     "@docusaurus/tsconfig": "3.7.0",
     "@swc/core": "^1.10.11",
+    "@types/react-dom": "^18.2.0",
     "@typescript-eslint/eslint-plugin": "^5.56.0",
     "@typescript-eslint/parser": "^5.56.0",
     "autoprefixer": "^10.4.20",
