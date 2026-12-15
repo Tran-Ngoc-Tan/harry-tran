@@ -664,7 +664,8 @@ TONE & WRITING STYLE (VERY IMPORTANT):
 - Use "you" and "we" naturally, keep paragraphs short (2–4 sentences max), and use plain English with everyday analogies whenever introducing a complex concept.
 - **Avoid stiff academic or buzzword-heavy phrasing**: no words like "pathologies", "operationalizing", "substrate", "continuum", "paradigm shift", "multimodal topologies", or long intimidating sentences.
 - Start directly with: ## ${i + 1}. ${section.heading}
-- Break things up with friendly ### subheadings, bullet lists, and a simple comparison table or practical example/snippet where helpful.
+- Break things up with friendly ### subheadings, bullet lists, and a simple Markdown comparison table where helpful.
+- **NEVER draw ASCII art, box-and-arrow text diagrams, or use plain unlabeled code fences (\`\`\`)**: if you want to show a flow, timeline, or comparison, use a Markdown table or numbered bullet list instead. Only use fenced code blocks (always with a real language tag like \`json\`, \`yaml\`, \`python\`, \`javascript\`, or \`bash\`) for actual executable code or configuration files.
 - Include one punchy \`> **Key Takeaway:** ...\` blockquote callout in this section.
 - Cite real URLs inline as Markdown links \`[Source Name](https://...)\` drawn strictly from the research brief. Never invent URLs.
 - Do NOT insert image markdown tags—those will be injected automatically.`;
@@ -715,7 +716,7 @@ TONE & WRITING STYLE (VERY IMPORTANT):
             const research = await getR2Text(this.env.BLOG_BUCKET, researchInfo.researchKey);
             const needed = Math.max(350, Math.min(750, 3300 - totalWords + 200));
 
-            const expandPrompt = `Expand the following blog section by adding ~${needed} more words in the same casual, conversational, easy-to-understand tone (e.g., a relatable real-world example, a simple "what this looks like in practice" walkthrough, or a quick pros/cons checklist) grounded in the research brief. Avoid academic jargon, keep paragraphs short, keep the exact opening ## heading, and preserve all existing accurate content.
+            const expandPrompt = `Expand the following blog section by adding ~${needed} more words in the same casual, conversational, easy-to-understand tone (e.g., a relatable real-world example, a simple "what this looks like in practice" walkthrough, or a quick pros/cons checklist) grounded in the research brief. Never draw ASCII art or text diagrams inside code blocks (only use fenced code blocks with a real language tag for actual code or config; use Markdown tables or numbered lists for flows). Avoid academic jargon, keep paragraphs short, keep the exact opening ## heading, and preserve all existing accurate content.
 
 CURRENT SECTION:
 ${existingMd}
