@@ -6,22 +6,29 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import ContactModal from './ContactModal';
 import BlogDrawer from './BlogDrawer';
-import { getBlogPostBySlug } from '../../data/blogPosts';
 
-function parseBlogHash(hash) {
+function parseBlogHash(hash, search = '') {
+  const searchParams = new URLSearchParams(search || '');
+  const searchPreview = searchParams.get('preview') || '';
+
   if (!hash) {
-    return { open: false, slug: null };
+    return { open: false, slug: null, previewToken: searchPreview };
   }
   const normalized = hash.replace(/^#/, '');
-  if (normalized === 'blog' || normalized === 'blog/') {
-    return { open: true, slug: null };
+  const qIndex = normalized.indexOf('?');
+  const pathPart = qIndex >= 0 ? normalized.slice(0, qIndex) : normalized;
+  const hashQuery = qIndex >= 0 ? normalized.slice(qIndex + 1) : '';
+  const hashPreview = new URLSearchParams(hashQuery).get('preview') || '';
+  const previewToken = hashPreview || searchPreview;
+
+  if (pathPart === 'blog' || pathPart === 'blog/') {
+    return { open: true, slug: null, previewToken };
   }
-  if (normalized.startsWith('blog/')) {
-    const slug = decodeURIComponent(normalized.slice('blog/'.length)).replace(/\/+$/, '');
-    const post = getBlogPostBySlug(slug);
-    return { open: true, slug: post ? post.slug : null };
+  if (pathPart.startsWith('blog/')) {
+    const slug = decodeURIComponent(pathPart.slice('blog/'.length)).replace(/\/+$/, '');
+    return { open: true, slug: slug || null, previewToken };
   }
-  return { open: false, slug: null };
+  return { open: false, slug: null, previewToken };
 }
 
 function ThemeToggle() {
@@ -170,15 +177,17 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
   const [contactOpen, setContactOpen] = useState(false);
   const [blogOpen, setBlogOpen] = useState(false);
   const [activeBlogSlug, setActiveBlogSlug] = useState(null);
+  const [blogPreviewToken, setBlogPreviewToken] = useState('');
 
   useEffect(() => {
     if (typeof window === 'undefined') {
       return undefined;
     }
     const syncFromHash = () => {
-      const parsed = parseBlogHash(window.location.hash);
+      const parsed = parseBlogHash(window.location.hash, window.location.search);
       setBlogOpen(parsed.open);
       setActiveBlogSlug(parsed.slug);
+      setBlogPreviewToken(parsed.previewToken || '');
       if (parsed.open) {
         setContactOpen(false);
       }
@@ -495,6 +504,7 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
       <BlogDrawer
         isOpen={blogOpen}
         activeSlug={activeBlogSlug}
+        previewToken={blogPreviewToken}
         onSelectPost={selectBlogPost}
         onBackToIndex={openBlogIndex}
         onClose={closeBlog}

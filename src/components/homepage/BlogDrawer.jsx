@@ -285,6 +285,7 @@ const inlineCellComponents = {
 export default function BlogDrawer({
   isOpen,
   activeSlug,
+  previewToken = '',
   onSelectPost,
   onBackToIndex,
   onClose,
@@ -294,6 +295,7 @@ export default function BlogDrawer({
   const avatarUrl = useBaseUrl('/img/brand/harry_avatar.jpg');
 
   const scrollRef = useRef(null);
+  const [dynamicPosts, setDynamicPosts] = useState([]);
   const [selectedLevel, setSelectedLevel] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [markdownText, setMarkdownText] = useState('');
@@ -303,28 +305,91 @@ export default function BlogDrawer({
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeHeadingId, setActiveHeadingId] = useState('');
 
-  const activePost = useMemo(
-    () => (activeSlug ? getBlogPostBySlug(activeSlug) : null),
-    [activeSlug],
-  );
+  useEffect(() => {
+    if (!isOpen || typeof fetch === 'undefined') {
+      return undefined;
+    }
+    let cancelled = false;
+    const apiBase = resolveAssetUrl('/api/blog/posts', baseUrl);
+    const apiUrl = previewToken
+      ? `${apiBase}?preview=${encodeURIComponent(previewToken)}`
+      : apiBase;
+
+    fetch(apiUrl)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!cancelled && payload?.ok && Array.isArray(payload.posts)) {
+          setDynamicPosts(payload.posts);
+        }
+      })
+      .catch(() => {
+        // Static fallback only when API is unavailable (e.g., GitHub Pages mirror)
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, previewToken, baseUrl]);
+
+  const allPosts = useMemo(() => {
+    const merged = [];
+    const seenSlugs = new Set();
+    for (const post of dynamicPosts) {
+      if (post?.slug && !seenSlugs.has(post.slug)) {
+        seenSlugs.add(post.slug);
+        merged.push(post);
+      }
+    }
+    for (const post of BLOG_POSTS) {
+      if (post?.slug && !seenSlugs.has(post.slug)) {
+        seenSlugs.add(post.slug);
+        merged.push(post);
+      }
+    }
+    return merged;
+  }, [dynamicPosts]);
+
+  const activePost = useMemo(() => {
+    if (!activeSlug) {
+      return null;
+    }
+    return allPosts.find((item) => item.slug === activeSlug) || getBlogPostBySlug(activeSlug);
+  }, [activeSlug, allPosts]);
 
   const activePostIndex = useMemo(() => {
     if (!activePost) {
       return -1;
     }
-    return BLOG_POSTS.findIndex((item) => item.slug === activePost.slug);
-  }, [activePost]);
+    return allPosts.findIndex((item) => item.slug === activePost.slug);
+  }, [activePost, allPosts]);
 
-  const previousPost = activePostIndex > 0 ? BLOG_POSTS[activePostIndex - 1] : null;
+  const previousPost = activePostIndex > 0 ? allPosts[activePostIndex - 1] : null;
   const nextPost =
-    activePostIndex >= 0 && activePostIndex < BLOG_POSTS.length - 1
-      ? BLOG_POSTS[activePostIndex + 1]
+    activePostIndex >= 0 && activePostIndex < allPosts.length - 1
+      ? allPosts[activePostIndex + 1]
       : null;
+
+  const visibleLevels = useMemo(
+    () =>
+      BLOG_LEVELS.map((lvl) => {
+        const count =
+          lvl.level === null
+            ? allPosts.length
+            : allPosts.filter((post) => post.level === lvl.level).length;
+        const baseName = lvl.shortLabel.replace(/\s*\(\d+\)$/, '');
+        return {
+          ...lvl,
+          count,
+          displayLabel: `${baseName} (${count})`,
+        };
+      }).filter((lvl) => lvl.level === null || lvl.count > 0),
+    [allPosts],
+  );
 
   const filteredPosts = useMemo(() => {
     const levelDef = BLOG_LEVELS.find((lvl) => lvl.id === selectedLevel);
     const query = searchQuery.trim().toLowerCase();
-    return BLOG_POSTS.filter((post) => {
+    return allPosts.filter((post) => {
       if (levelDef && levelDef.level !== null && post.level !== levelDef.level) {
         return false;
       }
@@ -344,12 +409,19 @@ export default function BlogDrawer({
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [selectedLevel, searchQuery]);
+  }, [allPosts, selectedLevel, searchQuery]);
 
   const totalWordsLabel = useMemo(() => {
-    const sum = BLOG_POSTS.reduce((acc, item) => acc + (item.wordCount || 0), 0);
+    const sum = allPosts.reduce((acc, item) => acc + (item.wordCount || 0), 0);
     return `${sum.toLocaleString()}+`;
-  }, []);
+  }, [allPosts]);
+
+  const totalVisualsCount = useMemo(
+    () => allPosts.reduce((acc, item) => acc + (item.visualCount || 2), 0),
+    [allPosts],
+  );
+
+  const activeLevelCount = visibleLevels.filter((lvl) => lvl.level !== null).length;
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') {
@@ -390,7 +462,7 @@ export default function BlogDrawer({
       return undefined;
     }
 
-    const cacheKey = activePost.slug;
+    const cacheKey = `${activePost.slug}:${activePost.isDraft ? previewToken : 'pub'}`;
     if (markdownCache.has(cacheKey)) {
       setMarkdownText(markdownCache.get(cacheKey));
       setLoading(false);
@@ -403,7 +475,11 @@ export default function BlogDrawer({
     setLoadError('');
     setMarkdownText('');
 
-    const fetchUrl = resolveAssetUrl(activePost.markdownPath, baseUrl);
+    const rawFetchUrl = resolveAssetUrl(activePost.markdownPath, baseUrl);
+    const fetchUrl =
+      activePost.isDraft && previewToken
+        ? `${rawFetchUrl}${rawFetchUrl.includes('?') ? '&' : '?'}preview=${encodeURIComponent(previewToken)}`
+        : rawFetchUrl;
     fetch(fetchUrl)
       .then((response) => {
         if (!response.ok) {
@@ -430,7 +506,7 @@ export default function BlogDrawer({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, activePost, baseUrl, reloadNonce]);
+  }, [isOpen, activePost, baseUrl, previewToken, reloadNonce]);
 
   const headings = useMemo(() => parseHeadings(markdownText), [markdownText]);
   const segments = useMemo(() => splitMarkdownWithTables(markdownText), [markdownText]);
@@ -526,7 +602,10 @@ export default function BlogDrawer({
               href={href}
               onClick={(event) => {
                 event.preventDefault();
-                if (getBlogPostBySlug(targetSlug)) {
+                if (
+                  allPosts.some((item) => item.slug === targetSlug) ||
+                  getBlogPostBySlug(targetSlug)
+                ) {
                   onSelectPost(targetSlug);
                 }
               }}
@@ -555,7 +634,7 @@ export default function BlogDrawer({
         );
       },
     }),
-    [baseUrl, onBackToIndex, onSelectPost],
+    [allPosts, baseUrl, onBackToIndex, onSelectPost],
   );
 
   if (!isOpen || typeof document === 'undefined') {
@@ -582,7 +661,7 @@ export default function BlogDrawer({
                   onClick={onBackToIndex}
                 >
                   <ArrowLeft size={16} />
-                  <span>All 14 Guides</span>
+                  <span>All {allPosts.length} Guides</span>
                 </button>
               ) : (
                 <div className="blog-drawer__brand">
@@ -590,7 +669,7 @@ export default function BlogDrawer({
                   <div>
                     <span className="blog-drawer__brand-title">AI Engineering Blog</span>
                     <span className="blog-drawer__brand-sub">
-                      14 Deep-Dive Technical Guides • Levels 1–4
+                      {allPosts.length} Deep-Dive Technical Guides • {activeLevelCount} Tracks
                     </span>
                   </div>
                 </div>
@@ -598,7 +677,7 @@ export default function BlogDrawer({
             </div>
 
             <div className="blog-drawer__topbar-right">
-              {activePost && (
+              {activePost && activePost.sourceUrl && (
                 <a
                   href={activePost.sourceUrl}
                   target="_blank"
@@ -643,33 +722,34 @@ export default function BlogDrawer({
                 From Prompt Craft to Building Neural Networks from Scratch
               </h1>
               <p className="blog-index__subtitle">
-                Fourteen comprehensive 5,000+ word architectural overviews covering industry-standard
-                tutorials, cloud SDKs, multi-agent frameworks, and first-principles deep learning.
+                Comprehensive 5,000+ word architectural overviews and field research covering
+                industry-standard tutorials, cloud SDKs, multi-agent frameworks, and first-principles
+                deep learning.
               </p>
 
               <div className="blog-index__metrics" aria-label="Blog collection metrics">
                 <div className="blog-index__metric">
-                  <strong>14 Guides</strong>
+                  <strong>{allPosts.length} Guides</strong>
                   <span>Long-Form Deep Dives</span>
                 </div>
                 <div className="blog-index__metric">
-                  <strong>4 Levels</strong>
-                  <span>Prompting to First Principles</span>
+                  <strong>{activeLevelCount} Tracks</strong>
+                  <span>Foundations to Research</span>
                 </div>
                 <div className="blog-index__metric">
                   <strong>{totalWordsLabel}</strong>
                   <span>Technical Words Written</span>
                 </div>
                 <div className="blog-index__metric">
-                  <strong>28 Visuals</strong>
-                  <span>14 Covers &amp; 14 Diagrams</span>
+                  <strong>{totalVisualsCount} Visuals</strong>
+                  <span>Covers, Diagrams &amp; Charts</span>
                 </div>
               </div>
             </section>
 
             <section className="blog-index__controls" aria-label="Filter blog guides">
               <div className="blog-index__pills" role="tablist" aria-label="Filter by mastery level">
-                {BLOG_LEVELS.map((level) => (
+                {visibleLevels.map((level) => (
                   <button
                     key={level.id}
                     type="button"
@@ -680,7 +760,7 @@ export default function BlogDrawer({
                     }`}
                     onClick={() => setSelectedLevel(level.id)}
                   >
-                    {level.shortLabel}
+                    {level.displayLabel}
                   </button>
                 ))}
               </div>
@@ -739,7 +819,7 @@ export default function BlogDrawer({
                       </div>
 
                       <div className="blog-card__body">
-                        <div className="blog-card__repo">{post.sourceRepo}</div>
+                        {post.sourceRepo && <div className="blog-card__repo">{post.sourceRepo}</div>}
                         <h2 className="blog-card__title">{post.title}</h2>
                         <p className="blog-card__excerpt">{post.excerpt}</p>
 
@@ -794,20 +874,34 @@ export default function BlogDrawer({
                 <span>Guide #{activePost.number}</span>
               </div>
 
+              {activePost.isDraft && (
+                <div className="blog-reader__draft-banner" role="status">
+                  Draft Preview — Only visible via your private preview link. Tap Publish in Telegram to go live.
+                </div>
+              )}
+
               <div className="blog-reader__badges">
                 <span className={`blog-card__level blog-card__level--${activePost.level}`}>
                   {activePost.levelLabel}
                 </span>
-                <a
-                  href={activePost.sourceUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="blog-reader__repo-badge"
-                >
-                  <Layers size={13} aria-hidden="true" />
-                  <span>{activePost.sourceRepo}</span>
-                  <ExternalLink size={12} aria-hidden="true" />
-                </a>
+                {activePost.sourceRepo &&
+                  (activePost.sourceUrl ? (
+                    <a
+                      href={activePost.sourceUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="blog-reader__repo-badge"
+                    >
+                      <Layers size={13} aria-hidden="true" />
+                      <span>{activePost.sourceRepo}</span>
+                      <ExternalLink size={12} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className="blog-reader__repo-badge">
+                      <Layers size={13} aria-hidden="true" />
+                      <span>{activePost.sourceRepo}</span>
+                    </span>
+                  ))}
               </div>
 
               <h1 className="blog-reader__title">{activePost.title}</h1>
@@ -969,7 +1063,7 @@ export default function BlogDrawer({
                       <ArrowLeft size={14} /> Previous Guide
                     </span>
                     <strong>
-                      #{previousPost.number} — {previousPost.sourceName}
+                      #{previousPost.number} — {previousPost.sourceName || previousPost.title}
                     </strong>
                   </button>
                 ) : (
@@ -986,7 +1080,7 @@ export default function BlogDrawer({
                       Next Guide <ArrowRight size={14} />
                     </span>
                     <strong>
-                      #{nextPost.number} — {nextPost.sourceName}
+                      #{nextPost.number} — {nextPost.sourceName || nextPost.title}
                     </strong>
                   </button>
                 ) : (
@@ -1001,7 +1095,7 @@ export default function BlogDrawer({
                   onClick={onBackToIndex}
                 >
                   <ArrowLeft size={15} />
-                  <span>Back to All 14 Guides</span>
+                  <span>Back to All {allPosts.length} Guides</span>
                 </button>
                 <button
                   type="button"

@@ -18,8 +18,31 @@
     "CONTACT_FROM_EMAIL": "contact@tranngoctan.io.vn",
     "CONTACT_FROM_NAME": "Harry Tran Website",
     "CONTACT_TO_EMAIL": "tan.tran1992@outlook.com",
-    "ALLOWED_ORIGINS": "https://tranngoctan.io.vn,https://tran-ngoc-tan.github.io,http://localhost:3000,http://127.0.0.1:3000"
+    "ALLOWED_ORIGINS": "https://tranngoctan.io.vn,https://tran-ngoc-tan.github.io,http://localhost:3000,http://127.0.0.1:3000",
+    "GEMINI_TEXT_MODEL": "gemini-3.8-flash",
+    "GEMINI_IMAGE_MODEL": "gemini-3.1-flash-image",
+    "SITE_ORIGIN": "https://tranngoctan.io.vn"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "harry-tran-blog",
+      "database_id": "9f39667d-66ef-40e8-997c-f0a533e8883a"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BLOG_BUCKET",
+      "bucket_name": "harry-tran-blog-assets"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "blog-generation-workflow",
+      "binding": "BLOG_WORKFLOW",
+      "class_name": "BlogGenerationWorkflow"
+    }
+  ],
   "send_email": [
     {
       "name": "EMAIL",

@@ -6224,6 +6224,23 @@ html[data-theme='light'] .blog-drawer-backdrop {
   color: #93c5fd;
 }
 
+.blog-card__level--5 {
+  background: rgb(13 148 136 / 90%);
+  border: 1px solid #5eead4;
+  color: #f0fdfa;
+}
+
+.blog-reader__draft-banner {
+  margin-bottom: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(245 158 11 / 45%);
+  background: rgb(245 158 11 / 12%);
+  color: #fbbf24;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
 .blog-card__num {
   position: absolute;
   top: 0.75rem;

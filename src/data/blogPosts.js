@@ -34,6 +34,13 @@ export const BLOG_LEVELS = [
     shortLabel: 'Level 4 (1)',
     description: 'Understanding autograd, transformers, backpropagation, and tokenizers from scratch.',
   },
+  {
+    id: 'level-5',
+    level: 5,
+    label: 'Field Notes & Research',
+    shortLabel: 'Research',
+    description: 'In-depth technical research, architecture analyses, and industry field notes.',
+  },
 ];
 
 export const BLOG_POSTS = [

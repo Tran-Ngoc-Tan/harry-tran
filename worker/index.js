@@ -1,4 +1,18 @@
+import { BlogGenerationWorkflow } from './workflow.js';
+import { callGeminiImage } from './gemini.js';
+import {
+  answerCallbackQuery,
+  editMessageText,
+  escapeTelegramHtml,
+  sendMessage,
+  streamTelegramFileToR2,
+} from './telegram.js';
+import { verifyTempAssetQuery } from './signing.js';
+
+export { BlogGenerationWorkflow };
+
 const MAX_BODY_BYTES = 16 * 1024;
+const MAX_TELEGRAM_BODY_BYTES = 256 * 1024;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function getAllowedOrigins(env) {
@@ -30,9 +44,9 @@ function isAllowedOrigin(request, env) {
   return getAllowedOrigins(env).includes(origin);
 }
 
-function corsHeaders(request, env) {
+function corsHeaders(request, env, methods = 'POST, OPTIONS') {
   const headers = {
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': methods,
     'Access-Control-Allow-Headers': 'Content-Type',
     Vary: 'Origin',
   };
@@ -57,11 +71,11 @@ function jsonResponse(payload, status, extraHeaders = {}) {
   });
 }
 
-async function readBoundedJson(request) {
+async function readBoundedJson(request, limitBytes = MAX_BODY_BYTES) {
   const contentLengthHeader = request.headers.get('Content-Length');
   if (contentLengthHeader) {
     const declaredLength = Number(contentLengthHeader);
-    if (!Number.isNaN(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    if (!Number.isNaN(declaredLength) && declaredLength > limitBytes) {
       return { error: 'Request payload is too large.', status: 413 };
     }
   }
@@ -81,7 +95,7 @@ async function readBoundedJson(request) {
       done = chunkResult.done;
       if (chunkResult.value) {
         totalBytes += chunkResult.value.byteLength;
-        if (totalBytes > MAX_BODY_BYTES) {
+        if (totalBytes > limitBytes) {
           await reader.cancel();
           return { error: 'Request payload is too large.', status: 413 };
         }
@@ -350,12 +364,781 @@ async function handleContactRequest(request, env) {
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/* Blog Public & Preview API                                                  */
+/* -------------------------------------------------------------------------- */
+
+function mapDbPostToClient(row) {
+  let tags = [];
+  try {
+    tags = JSON.parse(row.tags_json || '[]');
+  } catch {
+    tags = [];
+  }
+
+  return {
+    id: `dyn-${row.id}`,
+    number: row.number,
+    slug: row.slug,
+    level: Number(row.level) || 5,
+    levelLabel: row.level_label || 'Field Notes & Research',
+    levelShort: row.level_short || 'Research',
+    title: row.title,
+    subtitle: row.subtitle,
+    excerpt: row.excerpt,
+    sourceName: row.source_name || '',
+    sourceRepo: row.source_repo || '',
+    sourceUrl: row.source_url || '',
+    date: row.date_label,
+    wordCount: Number(row.word_count) || 0,
+    readTime: row.read_time || '25 min read',
+    tags: Array.isArray(tags) ? tags : [],
+    coverImage: `/api/blog/assets/${row.cover_key}`,
+    diagramImage: row.diagram_key ? `/api/blog/assets/${row.diagram_key}` : '',
+    chartImage: row.chart_key ? `/api/blog/assets/${row.chart_key}` : '',
+    markdownPath: `/api/blog/assets/${row.markdown_key}`,
+    visualCount: Number(row.visual_count) || 3,
+    isDraft: row.status !== 'published',
+    isDynamic: true,
+  };
+}
+
+async function handleBlogPostsRequest(request, env) {
+  const headers = corsHeaders(request, env, 'GET, OPTIONS');
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers });
+  }
+  if (request.method !== 'GET') {
+    return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405, headers);
+  }
+
+  if (!env?.DB) {
+    return jsonResponse({ ok: true, posts: [] }, 200, headers);
+  }
+
+  const url = new URL(request.url);
+  const previewToken = (url.searchParams.get('preview') || '').trim();
+
+  try {
+    let result;
+    if (previewToken) {
+      result = await env.DB.prepare(
+        `SELECT * FROM posts
+         WHERE status = 'published' OR (status = 'draft' AND preview_token = ?)
+         ORDER BY CAST(number AS INTEGER) DESC, id DESC`,
+      )
+        .bind(previewToken)
+        .all();
+    } else {
+      result = await env.DB.prepare(
+        `SELECT * FROM posts
+         WHERE status = 'published'
+         ORDER BY CAST(number AS INTEGER) DESC, id DESC`,
+      ).all();
+    }
+
+    const posts = (result?.results || []).map(mapDbPostToClient);
+    return jsonResponse({ ok: true, posts }, 200, {
+      ...headers,
+      'Cache-Control': previewToken ? 'no-store' : 'public, max-age=30',
+    });
+  } catch (error) {
+    console.error('Failed to query posts:', error?.message || error);
+    return jsonResponse({ ok: false, error: 'Failed to load blog posts.' }, 500, headers);
+  }
+}
+
+function guessContentTypeByKey(key) {
+  const lower = key.toLowerCase();
+  if (lower.endsWith('.md')) return 'text/markdown; charset=utf-8';
+  if (lower.endsWith('.svg')) return 'image/svg+xml; charset=utf-8';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  if (lower.endsWith('.json')) return 'application/json; charset=utf-8';
+  return 'application/octet-stream';
+}
+
+async function handleBlogAssetRequest(request, env, rawPath) {
+  const headers = corsHeaders(request, env, 'GET, HEAD, OPTIONS');
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers });
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed', { status: 405, headers });
+  }
+
+  let key;
+  try {
+    key = decodeURIComponent(rawPath.replace(/^\/+/, ''));
+  } catch {
+    return new Response('Invalid asset path', { status: 400, headers });
+  }
+
+  if (!key || key.includes('..') || key.startsWith('/')) {
+    return new Response('Invalid asset path', { status: 400, headers });
+  }
+
+  const url = new URL(request.url);
+
+  // Protect tmp/* assets (e.g. uploaded screenshots for Gemini Vision) with HMAC signature
+  if (key.startsWith('tmp/')) {
+    const exp = url.searchParams.get('exp');
+    const token = url.searchParams.get('t');
+    const valid = await verifyTempAssetQuery(env.TELEGRAM_WEBHOOK_SECRET, key, exp, token);
+    if (!valid) {
+      return new Response('Forbidden', { status: 403, headers });
+    }
+  }
+
+  // Protect unpublished draft markdown files unless preview token matches
+  let isDraftAsset = false;
+  if (key.startsWith('posts/') && env?.DB) {
+    const postRow = await env.DB.prepare(
+      'SELECT status, preview_token FROM posts WHERE markdown_key = ? LIMIT 1',
+    )
+      .bind(key)
+      .first();
+
+    if (postRow && postRow.status !== 'published') {
+      const previewToken = (url.searchParams.get('preview') || '').trim();
+      if (!previewToken || previewToken !== postRow.preview_token) {
+        return new Response('Not found', { status: 404, headers });
+      }
+      isDraftAsset = true;
+    }
+  }
+
+  if (!env?.BLOG_BUCKET) {
+    return new Response('Storage unavailable', { status: 503, headers });
+  }
+
+  const object = await env.BLOG_BUCKET.get(key);
+  if (!object) {
+    return new Response('Not found', { status: 404, headers });
+  }
+
+  const contentType = object.httpMetadata?.contentType || guessContentTypeByKey(key);
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set('Content-Type', contentType);
+  responseHeaders.set('X-Content-Type-Options', 'nosniff');
+
+  if (key.startsWith('tmp/') || isDraftAsset) {
+    responseHeaders.set('Cache-Control', 'no-store');
+  } else if (key.startsWith('img/')) {
+    responseHeaders.set('Cache-Control', 'public, max-age=31536000, immutable');
+  } else {
+    responseHeaders.set('Cache-Control', 'public, max-age=60');
+  }
+
+  if (contentType.includes('image/svg+xml')) {
+    responseHeaders.set(
+      'Content-Security-Policy',
+      "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:",
+    );
+  }
+
+  return new Response(request.method === 'HEAD' ? null : object.body, {
+    status: 200,
+    headers: responseHeaders,
+  });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Telegram Bot Webhook & Moderation Actions                                  */
+/* -------------------------------------------------------------------------- */
+
+function constantTimeEquals(a, b) {
+  const strA = String(a || '');
+  const strB = String(b || '');
+  if (!strA || strA.length !== strB.length) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < strA.length; i += 1) {
+    diff |= strA.charCodeAt(i) ^ strB.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function extractFirstUrl(text) {
+  const match = String(text || '').match(/https?:\/\/[^\s<>()]+/i);
+  return match ? match[0].replace(/[.,;!?]+$/, '') : '';
+}
+
+function classifyUrl(url) {
+  const lower = String(url || '').toLowerCase();
+  if (/^https?:\/\/(?:[^/]+\.)?(?:facebook\.com|fb\.com|fb\.watch|m\.facebook\.com)\b/i.test(lower)) {
+    return 'facebook';
+  }
+  if (/^https?:\/\/(?:[^/]+\.)?(?:linkedin\.com|lnkd\.in)\b/i.test(lower)) {
+    return 'linkedin';
+  }
+  return 'url';
+}
+
+async function publishPostBySlug(env, slug) {
+  const post = await env.DB.prepare('SELECT * FROM posts WHERE slug = ? LIMIT 1')
+    .bind(slug)
+    .first();
+  if (!post) {
+    return null;
+  }
+  await env.DB.prepare(
+    "UPDATE posts SET status = 'published', published_at = COALESCE(published_at, datetime('now')) WHERE slug = ?",
+  )
+    .bind(slug)
+    .run();
+  return post;
+}
+
+async function deletePostBySlug(env, slug) {
+  const post = await env.DB.prepare('SELECT * FROM posts WHERE slug = ? LIMIT 1')
+    .bind(slug)
+    .first();
+  if (!post) {
+    return null;
+  }
+  const keysToDelete = [
+    post.markdown_key,
+    post.cover_key,
+    post.diagram_key,
+    post.chart_key,
+  ].filter(Boolean);
+
+  if (keysToDelete.length > 0 && env.BLOG_BUCKET) {
+    try {
+      await env.BLOG_BUCKET.delete(keysToDelete);
+    } catch (err) {
+      console.error('R2 delete cleanup failed:', err?.message || err);
+    }
+  }
+  await env.DB.prepare('DELETE FROM posts WHERE slug = ?').bind(slug).run();
+  return post;
+}
+
+async function regenerateCoverForSlug(env, slug, chatId) {
+  const post = await env.DB.prepare('SELECT * FROM posts WHERE slug = ? LIMIT 1')
+    .bind(slug)
+    .first();
+  if (!post) {
+    await sendMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      `❌ Post <code>${escapeTelegramHtml(slug)}</code> not found.`,
+    );
+    return;
+  }
+
+  const imageModel = env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image';
+  const prompt = `Editorial high-tech digital cover illustration for an engineering deep dive titled "${post.title}". ${post.subtitle}. Deep navy blue (#081226), luminous cobalt (#2563eb), and cyan (#38bdf8) geometric architecture aesthetic, 16:9 composition, crisp studio lighting, zero text, no words, no letters, no watermarks.`;
+
+  const imageRes = await callGeminiImage({
+    apiKey: env.GEMINI_API_KEY,
+    model: imageModel,
+    prompt,
+    aspectRatio: '16:9',
+    imageSize: '1K',
+    mimeType: 'image/jpeg',
+  });
+
+  const ext = imageRes.contentType?.includes('png')
+    ? 'png'
+    : imageRes.contentType?.includes('webp')
+      ? 'webp'
+      : 'jpg';
+  const newCoverKey = `img/covers/${slug}-${Date.now().toString(36)}.${ext}`;
+
+  await env.BLOG_BUCKET.put(
+    newCoverKey,
+    imageRes.stream ? imageRes.stream : imageRes.bytes,
+    {
+      httpMetadata: {
+        contentType: imageRes.contentType || 'image/jpeg',
+        cacheControl: 'public, max-age=31536000, immutable',
+      },
+    },
+  );
+
+  await env.DB.prepare('UPDATE posts SET cover_key = ? WHERE slug = ?')
+    .bind(newCoverKey, slug)
+    .run();
+
+  if (post.cover_key && post.cover_key !== newCoverKey) {
+    try {
+      await env.BLOG_BUCKET.delete(post.cover_key);
+    } catch {
+      // Ignore cleanup error
+    }
+  }
+
+  const siteOrigin = (env.SITE_ORIGIN || 'https://tranngoctan.io.vn').replace(/\/$/, '');
+  const linkUrl =
+    post.status === 'published'
+      ? `${siteOrigin}/#blog/${post.slug}`
+      : `${siteOrigin}/#blog/${post.slug}?preview=${post.preview_token}`;
+
+  await sendMessage(
+    env.TELEGRAM_BOT_TOKEN,
+    chatId,
+    `🎨 <b>New cover generated</b> for <b>${escapeTelegramHtml(post.title)}</b>!\n🔗 <a href="${linkUrl}">Open Preview</a>`,
+    {
+      reply_markup:
+        post.status === 'published'
+          ? undefined
+          : {
+              inline_keyboard: [
+                [{ text: '✅ Publish to Blog', callback_data: `pub:${post.slug}` }],
+                [
+                  { text: '🎨 Regenerate Cover', callback_data: `recov:${post.slug}` },
+                  { text: '🗑️ Delete Draft', callback_data: `del:${post.slug}` },
+                ],
+              ],
+            },
+    },
+  );
+}
+
+async function handleCallbackQuery(callbackQuery, env, ctx) {
+  const data = String(callbackQuery.data || '');
+  const chatId = callbackQuery.message?.chat?.id;
+  const messageId = callbackQuery.message?.message_id;
+  const siteOrigin = (env.SITE_ORIGIN || 'https://tranngoctan.io.vn').replace(/\/$/, '');
+
+  if (data.startsWith('pub:')) {
+    const slug = data.slice('pub:'.length);
+    const post = await publishPostBySlug(env, slug);
+    if (!post) {
+      await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, 'Draft not found.');
+      return;
+    }
+    await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, 'Published live!');
+    const liveUrl = `${siteOrigin}/#blog/${post.slug}`;
+    if (chatId && messageId) {
+      await editMessageText(
+        env.TELEGRAM_BOT_TOKEN,
+        chatId,
+        messageId,
+        `🚀 <b>Published Live (#${escapeTelegramHtml(post.number)})</b>\n\n<b>${escapeTelegramHtml(post.title)}</b>\n📝 ${Number(post.word_count).toLocaleString()} words • ⏱ ${escapeTelegramHtml(post.read_time)}\n\n🌐 <a href="${liveUrl}">${liveUrl}</a>`,
+      );
+    }
+    return;
+  }
+
+  if (data.startsWith('del:')) {
+    const slug = data.slice('del:'.length);
+    const deleted = await deletePostBySlug(env, slug);
+    if (!deleted) {
+      await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, 'Already deleted.');
+      return;
+    }
+    await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, 'Draft deleted.');
+    if (chatId && messageId) {
+      await editMessageText(
+        env.TELEGRAM_BOT_TOKEN,
+        chatId,
+        messageId,
+        `🗑️ <b>Deleted:</b> ${escapeTelegramHtml(deleted.title)}`,
+      );
+    }
+    return;
+  }
+
+  if (data.startsWith('recov:')) {
+    const slug = data.slice('recov:'.length);
+    await answerCallbackQuery(
+      env.TELEGRAM_BOT_TOKEN,
+      callbackQuery.id,
+      '🎨 Regenerating 1K cover image...',
+    );
+    if (chatId) {
+      ctx.waitUntil(
+        regenerateCoverForSlug(env, slug, chatId).catch(async (err) => {
+          await sendMessage(
+            env.TELEGRAM_BOT_TOKEN,
+            chatId,
+            `❌ Cover regeneration failed: <code>${escapeTelegramHtml(err?.message || 'Error')}</code>`,
+          );
+        }),
+      );
+    }
+    return;
+  }
+
+  await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, 'Unknown action.');
+}
+
+async function handleTelegramCommand(text, chatId, env) {
+  const trimmed = text.trim();
+  const [cmdRaw, ...rest] = trimmed.split(/\s+/);
+  const cmd = cmdRaw.toLowerCase().split('@')[0];
+  const arg = rest.join(' ').trim();
+  const siteOrigin = (env.SITE_ORIGIN || 'https://tranngoctan.io.vn').replace(/\/$/, '');
+
+  if (cmd === '/start' || cmd === '/help') {
+    await sendMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      [
+        '👋 <b>Harry Tran AI Blog Agent</b> is ready!',
+        '',
+        '<b>Send me any of these:</b>',
+        '• A web article / GitHub / docs URL (+ optional notes)',
+        '• A Facebook or LinkedIn post link <i>(if blocked, I will ask you for a screenshot)</i>',
+        '• 1 or more screenshots directly (+ optional caption)',
+        '• A topic brief in plain text',
+        '',
+        '<b>Commands:</b>',
+        '/drafts — list unpublished drafts with preview links',
+        '/status — view recent generation jobs',
+        '/publish &lt;slug&gt; — publish a draft',
+        '/delete &lt;slug&gt; — delete a draft/post',
+      ].join('\n'),
+    );
+    return;
+  }
+
+  if (cmd === '/status') {
+    const res = await env.DB.prepare(
+      'SELECT id, input_type, status, post_slug, error_message, created_at FROM jobs WHERE telegram_chat_id = ? ORDER BY created_at DESC LIMIT 5',
+    )
+      .bind(String(chatId))
+      .all();
+    const rows = res?.results || [];
+    if (rows.length === 0) {
+      await sendMessage(env.TELEGRAM_BOT_TOKEN, chatId, 'No jobs found yet. Send a link or screenshot to start!');
+      return;
+    }
+    const lines = rows.map(
+      (r) =>
+        `• <b>${escapeTelegramHtml(r.status)}</b> (${escapeTelegramHtml(r.input_type)}) — ${r.post_slug ? `<code>${escapeTelegramHtml(r.post_slug)}</code>` : `<code>${escapeTelegramHtml(r.id.slice(0, 8))}</code>`}${r.error_message ? `\n  ⚠️ ${escapeTelegramHtml(r.error_message.slice(0, 120))}` : ''}`,
+    );
+    await sendMessage(env.TELEGRAM_BOT_TOKEN, chatId, `<b>Recent Jobs</b>\n\n${lines.join('\n')}`);
+    return;
+  }
+
+  if (cmd === '/drafts') {
+    const res = await env.DB.prepare(
+      "SELECT number, slug, title, word_count, preview_token FROM posts WHERE status = 'draft' ORDER BY id DESC LIMIT 10",
+    ).all();
+    const rows = res?.results || [];
+    if (rows.length === 0) {
+      await sendMessage(env.TELEGRAM_BOT_TOKEN, chatId, 'No unpublished drafts right now.');
+      return;
+    }
+    for (const r of rows) {
+      const previewUrl = `${siteOrigin}/#blog/${r.slug}?preview=${r.preview_token}`;
+      await sendMessage(
+        env.TELEGRAM_BOT_TOKEN,
+        chatId,
+        `📄 <b>#${escapeTelegramHtml(r.number)} — ${escapeTelegramHtml(r.title)}</b>\n📝 ${Number(r.word_count).toLocaleString()} words\n🔗 <a href="${previewUrl}">Preview Draft</a>`,
+        {
+          reply_markup: {
+            inline_keyboard: [
+              [
+                { text: '✅ Publish', callback_data: `pub:${r.slug}` },
+                { text: '🗑️ Delete', callback_data: `del:${r.slug}` },
+              ],
+            ],
+          },
+        },
+      );
+    }
+    return;
+  }
+
+  if (cmd === '/publish' && arg) {
+    const post = await publishPostBySlug(env, arg);
+    if (!post) {
+      await sendMessage(env.TELEGRAM_BOT_TOKEN, chatId, `❌ Draft <code>${escapeTelegramHtml(arg)}</code> not found.`);
+      return;
+    }
+    await sendMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      `🚀 Published: <a href="${siteOrigin}/#blog/${post.slug}">${escapeTelegramHtml(post.title)}</a>`,
+    );
+    return;
+  }
+
+  if (cmd === '/delete' && arg) {
+    const deleted = await deletePostBySlug(env, arg);
+    if (!deleted) {
+      await sendMessage(env.TELEGRAM_BOT_TOKEN, chatId, `❌ Post <code>${escapeTelegramHtml(arg)}</code> not found.`);
+      return;
+    }
+    await sendMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      `🗑️ Deleted <b>${escapeTelegramHtml(deleted.title)}</b>.`,
+    );
+    return;
+  }
+
+  await sendMessage(
+    env.TELEGRAM_BOT_TOKEN,
+    chatId,
+    'Unknown command or missing argument. Send /help for usage.',
+  );
+}
+
+async function handleTelegramWebhook(request, env, ctx) {
+  if (request.method !== 'POST') {
+    return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405);
+  }
+
+  const secretHeader = request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
+  if (!env?.TELEGRAM_WEBHOOK_SECRET || !constantTimeEquals(secretHeader, env.TELEGRAM_WEBHOOK_SECRET)) {
+    return jsonResponse({ ok: false, error: 'Unauthorized.' }, 401);
+  }
+
+  const parsed = await readBoundedJson(request, MAX_TELEGRAM_BODY_BYTES);
+  if (parsed.error) {
+    return jsonResponse({ ok: false, error: parsed.error }, parsed.status);
+  }
+
+  const update = parsed.data;
+  const senderId = update.message?.from?.id ?? update.callback_query?.from?.id ?? null;
+
+  if (!env?.TELEGRAM_ALLOWED_USER_ID || String(senderId) !== String(env.TELEGRAM_ALLOWED_USER_ID)) {
+    // Ignore unauthorized senders without triggering work
+    return jsonResponse({ ok: true, ignored: true }, 200);
+  }
+
+  if (update.callback_query) {
+    await handleCallbackQuery(update.callback_query, env, ctx);
+    return jsonResponse({ ok: true }, 200);
+  }
+
+  const msg = update.message;
+  if (!msg || !msg.chat?.id) {
+    return jsonResponse({ ok: true }, 200);
+  }
+
+  const chatId = msg.chat.id;
+  const textContent = (msg.text || msg.caption || '').trim();
+  const photos = Array.isArray(msg.photo) ? msg.photo : [];
+  const largestPhoto = photos.length > 0 ? photos[photos.length - 1] : null;
+  const docImage =
+    !largestPhoto && msg.document?.mime_type?.startsWith('image/') ? msg.document : null;
+  const incomingFile = largestPhoto || docImage;
+  const mediaGroupId = msg.media_group_id ? String(msg.media_group_id) : null;
+
+  if (msg.text && msg.text.trim().startsWith('/')) {
+    await handleTelegramCommand(msg.text, chatId, env);
+    return jsonResponse({ ok: true }, 200);
+  }
+
+  // 1. Check if this photo belongs to an already-queued media_group_id album
+  if (mediaGroupId) {
+    const existingGroupJob = await env.DB.prepare(
+      'SELECT id, status, workflow_instance_id FROM jobs WHERE media_group_id = ? ORDER BY created_at DESC LIMIT 1',
+    )
+      .bind(mediaGroupId)
+      .first();
+
+    if (existingGroupJob && incomingFile) {
+      const r2Key = `tmp/${existingGroupJob.id}/media-${Date.now()}-${incomingFile.file_unique_id}.jpg`;
+      const saved = await streamTelegramFileToR2(
+        env.TELEGRAM_BOT_TOKEN,
+        incomingFile.file_id,
+        env.BLOG_BUCKET,
+        r2Key,
+      );
+      await env.DB.prepare(
+        'INSERT INTO job_media (job_id, media_group_id, telegram_file_id, r2_key, mime_type, caption) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+        .bind(
+          existingGroupJob.id,
+          mediaGroupId,
+          incomingFile.file_id,
+          saved.r2Key,
+          saved.mimeType,
+          msg.caption || null,
+        )
+        .run();
+      return jsonResponse({ ok: true, grouped: true }, 200);
+    }
+  }
+
+  // 2. Check if there is an active job waiting for Facebook/LinkedIn screenshots or pasted text
+  const awaitingJob = await env.DB.prepare(
+    "SELECT id, workflow_instance_id FROM jobs WHERE telegram_chat_id = ? AND status = 'awaiting_screenshot' ORDER BY updated_at DESC LIMIT 1",
+  )
+    .bind(String(chatId))
+    .first();
+
+  if (awaitingJob) {
+    if (incomingFile) {
+      const r2Key = `tmp/${awaitingJob.id}/fb-${Date.now()}-${incomingFile.file_unique_id}.jpg`;
+      const saved = await streamTelegramFileToR2(
+        env.TELEGRAM_BOT_TOKEN,
+        incomingFile.file_id,
+        env.BLOG_BUCKET,
+        r2Key,
+      );
+      await env.DB.prepare(
+        'INSERT INTO job_media (job_id, media_group_id, telegram_file_id, r2_key, mime_type, caption) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+        .bind(
+          awaitingJob.id,
+          mediaGroupId,
+          incomingFile.file_id,
+          saved.r2Key,
+          saved.mimeType,
+          msg.caption || null,
+        )
+        .run();
+
+      if (mediaGroupId) {
+        await env.DB.prepare('UPDATE jobs SET media_group_id = ? WHERE id = ?')
+          .bind(mediaGroupId, awaitingJob.id)
+          .run();
+      }
+
+      const instance = await env.BLOG_WORKFLOW.get(awaitingJob.workflow_instance_id);
+      await instance.sendEvent({
+        type: 'user-screenshot',
+        payload: {
+          mediaGroupId,
+          caption: msg.caption || '',
+        },
+      });
+
+      await sendMessage(
+        env.TELEGRAM_BOT_TOKEN,
+        chatId,
+        '📸 Got your screenshot! Resuming deep research &amp; 5,000+ word drafting...',
+      );
+      return jsonResponse({ ok: true, resumed: true }, 200);
+    }
+
+    if (textContent && !extractFirstUrl(textContent)) {
+      const instance = await env.BLOG_WORKFLOW.get(awaitingJob.workflow_instance_id);
+      await instance.sendEvent({
+        type: 'user-screenshot',
+        payload: { pastedText: textContent },
+      });
+      await sendMessage(
+        env.TELEGRAM_BOT_TOKEN,
+        chatId,
+        '📝 Got your pasted text! Resuming deep research &amp; 5,000+ word drafting...',
+      );
+      return jsonResponse({ ok: true, resumed: true }, 200);
+    }
+  }
+
+  // 3. Create a new blog generation job & start Cloudflare Workflow
+  if (!incomingFile && !textContent) {
+    await sendMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      'Please send a web/social URL, screenshot(s), or topic notes.',
+    );
+    return jsonResponse({ ok: true }, 200);
+  }
+
+  const jobId = crypto.randomUUID();
+  const detectedUrl = extractFirstUrl(textContent);
+  const inputType = incomingFile
+    ? 'screenshot'
+    : detectedUrl
+      ? classifyUrl(detectedUrl)
+      : 'text';
+
+  await env.DB.prepare(
+    `INSERT INTO jobs (id, telegram_chat_id, telegram_message_id, media_group_id, input_type, input_url, input_text, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'queued')`,
+  )
+    .bind(
+      jobId,
+      String(chatId),
+      msg.message_id || null,
+      mediaGroupId,
+      inputType,
+      detectedUrl || null,
+      textContent || null,
+    )
+    .run();
+
+  if (incomingFile) {
+    const r2Key = `tmp/${jobId}/media-${Date.now()}-${incomingFile.file_unique_id}.jpg`;
+    const saved = await streamTelegramFileToR2(
+      env.TELEGRAM_BOT_TOKEN,
+      incomingFile.file_id,
+      env.BLOG_BUCKET,
+      r2Key,
+    );
+    await env.DB.prepare(
+      'INSERT INTO job_media (job_id, media_group_id, telegram_file_id, r2_key, mime_type, caption) VALUES (?, ?, ?, ?, ?, ?)',
+    )
+      .bind(
+        jobId,
+        mediaGroupId,
+        incomingFile.file_id,
+        saved.r2Key,
+        saved.mimeType,
+        msg.caption || null,
+      )
+      .run();
+  }
+
+  const instance = await env.BLOG_WORKFLOW.create({
+    id: jobId,
+    params: {
+      jobId,
+      chatId: String(chatId),
+      inputType,
+      inputUrl: detectedUrl,
+      inputText: textContent,
+      mediaGroupId,
+    },
+  });
+
+  await env.DB.prepare('UPDATE jobs SET workflow_instance_id = ? WHERE id = ?')
+    .bind(instance.id, jobId)
+    .run();
+
+  const sourceDesc = incomingFile
+    ? 'screenshot(s)'
+    : detectedUrl
+      ? `<code>${escapeTelegramHtml(detectedUrl)}</code>`
+      : 'your topic notes';
+
+  await sendMessage(
+    env.TELEGRAM_BOT_TOKEN,
+    chatId,
+    `🚀 <b>Started job</b> <code>${escapeTelegramHtml(jobId.slice(0, 8))}</code>\n📥 Source: ${sourceDesc}\n⏳ Researching &amp; drafting a 5,000+ word post with 3 visuals (takes ~2–4 minutes)...`,
+  );
+
+  return jsonResponse({ ok: true, jobId }, 200);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main Worker Router                                                         */
+/* -------------------------------------------------------------------------- */
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (url.pathname === '/api/contact') {
       return handleContactRequest(request, env);
+    }
+
+    if (url.pathname === '/api/blog/posts') {
+      return handleBlogPostsRequest(request, env);
+    }
+
+    if (url.pathname.startsWith('/api/blog/assets/')) {
+      const assetPath = url.pathname.slice('/api/blog/assets/'.length);
+      return handleBlogAssetRequest(request, env, assetPath);
+    }
+
+    if (url.pathname === '/api/telegram/webhook') {
+      return handleTelegramWebhook(request, env, ctx);
     }
 
     if (url.pathname.startsWith('/api/')) {
