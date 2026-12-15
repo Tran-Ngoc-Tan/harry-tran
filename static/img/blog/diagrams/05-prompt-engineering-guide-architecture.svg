@@ -1,0 +1,299 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Architecture Diagram for Prompt Engineering Guide (DAIR.AI)</title>
+  <desc id="diagram-desc">Four-pillar technical architecture of the DAIR.AI Prompt Engineering Guide covering Foundations and Sampling Controls, Reasoning and Search Techniques, Applied Production Workflows, and Adversarial Risks and Layered Guardrails.</desc>
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091326" />
+      <stop offset="100%" stop-color="#0c1930" />
+    </linearGradient>
+    <linearGradient id="card-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10203b" />
+      <stop offset="100%" stop-color="#0c1930" />
+    </linearGradient>
+    <linearGradient id="accent-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb" />
+      <stop offset="50%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#a5b4fc" />
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#a5b4fc" />
+    </marker>
+  </defs>
+
+  <!-- Outer Midnight Navy Canvas -->
+  <rect x="6" y="6" width="1088" height="568" rx="18" fill="url(#bg-grad)" stroke="#1e3a5f" stroke-width="2" />
+
+  <!-- Top Header -->
+  <text x="32" y="38" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="-0.3">
+    DAIR.AI Prompt Engineering Guide — System &amp; Curriculum Architecture
+  </text>
+  <text x="32" y="59" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12" font-weight="400">
+    github.com/dair-ai/Prompt-Engineering-Guide · Foundations → Reasoning Research → Applications → Adversarial Defense
+  </text>
+  <rect x="900" y="24" width="172" height="28" rx="14" fill="#10203b" stroke="#2563eb" stroke-width="1.2" />
+  <text x="986" y="42" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">
+    LEVEL 1 · FOUNDATIONS
+  </text>
+  <line x1="28" y1="74" x2="1072" y2="74" stroke="#1e3a5f" stroke-width="1.2" />
+
+  <!-- Column Headers -->
+  <text x="140" y="94" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">
+    1. FOUNDATIONS &amp; DECODING
+  </text>
+  <text x="419" y="94" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">
+    2. REASONING &amp; SEARCH TECHNIQUES
+  </text>
+  <text x="701" y="94" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">
+    3. APPLIED WORKFLOWS
+  </text>
+  <text x="959" y="94" text-anchor="middle" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">
+    4. RISKS &amp; GUARDRAILS
+  </text>
+
+  <!-- ================= COLUMN 1: FOUNDATIONS & DECODING ================= -->
+  <!-- Card 1A: Prompt Elements -->
+  <rect x="28" y="106" width="224" height="196" rx="12" fill="url(#card-grad)" stroke="#2563eb" stroke-width="1.4" />
+  <rect x="28" y="106" width="224" height="4" rx="2" fill="#2563eb" />
+  <text x="44" y="130" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+    Core Prompt Anatomy
+  </text>
+  <text x="44" y="148" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    4 structural primitives per turn
+  </text>
+
+  <rect x="42" y="160" width="196" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="52" y="178" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Instruction</text>
+  <text x="128" y="178" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Task directive</text>
+
+  <rect x="42" y="194" width="196" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="52" y="212" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Context</text>
+  <text x="128" y="212" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Role &amp; constraints</text>
+
+  <rect x="42" y="228" width="196" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="52" y="246" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Input Data</text>
+  <text x="128" y="246" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Untrusted payload</text>
+
+  <rect x="42" y="262" width="196" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="52" y="280" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Output Cue</text>
+  <text x="128" y="280" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Format &amp; schema</text>
+
+  <!-- Card 1B: Sampling Settings -->
+  <rect x="28" y="316" width="224" height="206" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.4" />
+  <text x="44" y="340" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+    Decoding &amp; Sampling
+  </text>
+  <text x="44" y="357" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    Token probability distribution controls
+  </text>
+
+  <rect x="42" y="369" width="196" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="52" y="387" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5">temperature</text>
+  <text x="148" y="387" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Logit scaling</text>
+
+  <rect x="42" y="403" width="196" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="52" y="421" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5">top_p</text>
+  <text x="148" y="421" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Nucleus mass</text>
+
+  <rect x="42" y="437" width="196" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="52" y="455" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5">freq_penalty</text>
+  <text x="148" y="455" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Count decay</text>
+
+  <rect x="42" y="471" width="196" height="36" rx="6" fill="#091326" stroke="#2563eb" stroke-width="1" />
+  <text x="52" y="487" fill="#a5b4fc" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5">pres_penalty</text>
+  <text x="148" y="487" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Topic novelty</text>
+  <text x="140" y="501" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="600">
+    Deterministic (T=0) vs Creative (T=0.7+)
+  </text>
+
+  <!-- ================= COLUMN 2: REASONING & SEARCH TECHNIQUES ================= -->
+  <!-- Card 2A: Baseline In-Context -->
+  <rect x="282" y="106" width="274" height="106" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.4" />
+  <text x="298" y="129" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+    Baseline In-Context Prompting
+  </text>
+  <rect x="298" y="140" width="116" height="56" rx="7" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="356" y="161" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5" font-weight="600">Zero-Shot</text>
+  <text x="356" y="179" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Direct instruction</text>
+  <text x="356" y="191" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">No exemplars</text>
+
+  <rect x="424" y="140" width="116" height="56" rx="7" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="482" y="161" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11.5" font-weight="600">Few-Shot</text>
+  <text x="482" y="179" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Label space &amp;</text>
+  <text x="482" y="191" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">format priming</text>
+
+  <!-- Card 2B: Multi-Step & Parallel Reasoning -->
+  <rect x="282" y="224" width="274" height="142" rx="12" fill="url(#card-grad)" stroke="#2563eb" stroke-width="1.4" />
+  <rect x="282" y="224" width="274" height="4" rx="2" fill="#60a5fa" />
+  <text x="298" y="248" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+    Decomposition &amp; Reasoning
+  </text>
+
+  <rect x="298" y="260" width="242" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="308" y="278" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Chain-of-Thought (CoT)</text>
+  <text x="444" y="278" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Few &amp; Zero-Shot</text>
+
+  <rect x="298" y="294" width="242" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="308" y="312" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Self-Consistency</text>
+  <text x="434" y="312" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">K-path majority vote</text>
+
+  <rect x="298" y="328" width="242" height="28" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="308" y="346" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Gen Knowledge &amp; Chaining</text>
+  <text x="462" y="346" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Staged context</text>
+
+  <!-- Card 2C: Search, Tools & Automated Optimization -->
+  <rect x="282" y="378" width="274" height="144" rx="12" fill="url(#card-grad)" stroke="#2563eb" stroke-width="1.4" />
+  <text x="298" y="401" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+    Search, Tooling &amp; Meta-Prompting
+  </text>
+
+  <rect x="298" y="412" width="118" height="44" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="357" y="430" text-anchor="middle" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Tree of Thoughts</text>
+  <text x="357" y="446" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">BFS/DFS + Eval</text>
+
+  <rect x="422" y="412" width="118" height="44" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="481" y="430" text-anchor="middle" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">RAG &amp; PAL</text>
+  <text x="481" y="446" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Docs + Python exec</text>
+
+  <rect x="298" y="464" width="118" height="44" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="357" y="482" text-anchor="middle" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">ReAct &amp; Reflexion</text>
+  <text x="357" y="498" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Trace + Critique</text>
+
+  <rect x="422" y="464" width="118" height="44" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="481" y="482" text-anchor="middle" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">ART / APE / DSP</text>
+  <text x="481" y="498" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Active &amp; Auto-Opt</text>
+
+  <!-- ================= COLUMN 3: APPLIED WORKFLOWS ================= -->
+  <rect x="586" y="106" width="230" height="94" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.4" />
+  <rect x="586" y="106" width="230" height="4" rx="2" fill="#2563eb" />
+  <text x="602" y="131" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">
+    Function Calling &amp; Tools
+  </text>
+  <text x="602" y="151" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Typed JSON schema contracts
+  </text>
+  <text x="602" y="169" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Deterministic API &amp; DB dispatch
+  </text>
+  <text x="602" y="187" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">
+    Schema validation + retry loop
+  </text>
+
+  <rect x="586" y="212" width="230" height="94" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.4" />
+  <text x="602" y="236" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">
+    Code &amp; Test Synthesis
+  </text>
+  <text x="602" y="256" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Generation &amp; SQL translation
+  </text>
+  <text x="602" y="274" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Refactoring &amp; edge-case tests
+  </text>
+  <text x="602" y="292" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">
+    AST / compiler verification gate
+  </text>
+
+  <rect x="586" y="318" width="230" height="94" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.4" />
+  <text x="602" y="342" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">
+    Extraction &amp; Synthetic Data
+  </text>
+  <text x="602" y="362" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Entity &amp; relation extraction (NER)
+  </text>
+  <text x="602" y="380" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Curated eval &amp; fine-tuning pairs
+  </text>
+  <text x="602" y="398" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">
+    Diversity &amp; deduplication filters
+  </text>
+
+  <rect x="586" y="424" width="230" height="98" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.4" />
+  <text x="602" y="448" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">
+    Persona-Constrained Chatbots
+  </text>
+  <text x="602" y="468" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Scoped domain knowledge
+  </text>
+  <text x="602" y="486" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    • Explicit refusal &amp; handoff rules
+  </text>
+  <text x="602" y="504" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">
+    Multi-turn memory bounding
+  </text>
+
+  <!-- ================= COLUMN 4: RISKS & GUARDRAILS ================= -->
+  <!-- Card 4A: Threat Taxonomy -->
+  <rect x="846" y="106" width="226" height="196" rx="12" fill="url(#card-grad)" stroke="#60a5fa" stroke-width="1.4" />
+  <rect x="846" y="106" width="226" height="4" rx="2" fill="#a5b4fc" />
+  <text x="862" y="130" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+    Adversarial &amp; Failure Modes
+  </text>
+
+  <rect x="860" y="144" width="198" height="32" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="870" y="164" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Prompt Injection</text>
+  <text x="970" y="164" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5">Direct / Indirect</text>
+
+  <rect x="860" y="182" width="198" height="32" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="870" y="202" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Jailbreaking</text>
+  <text x="952" y="202" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5">Roleplay / Base64</text>
+
+  <rect x="860" y="220" width="198" height="32" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="870" y="240" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Prompt Leaking</text>
+  <text x="964" y="240" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5">Policy exfil</text>
+
+  <rect x="860" y="258" width="198" height="34" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="870" y="279" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Reliability</text>
+  <text x="936" y="279" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5">Hallucination / Bias</text>
+
+  <!-- Card 4B: Layered Defense Stack -->
+  <rect x="846" y="316" width="226" height="206" rx="12" fill="url(#card-grad)" stroke="#2563eb" stroke-width="1.4" />
+  <text x="862" y="340" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">
+    Layered Defense Stack
+  </text>
+  <text x="862" y="357" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">
+    Defense-in-depth runtime controls
+  </text>
+
+  <rect x="860" y="370" width="198" height="30" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="959" y="389" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">
+    1. Input Sanitization &amp; Scanners
+  </text>
+
+  <rect x="860" y="406" width="198" height="30" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="959" y="425" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">
+    2. Delimiter &amp; Privilege Isolation
+  </text>
+
+  <rect x="860" y="442" width="198" height="30" rx="6" fill="#091326" stroke="#1e3a5f" stroke-width="1" />
+  <text x="959" y="461" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">
+    3. Grounding &amp; Calibration Checks
+  </text>
+
+  <rect x="860" y="478" width="198" height="30" rx="6" fill="#091326" stroke="#2563eb" stroke-width="1" />
+  <text x="959" y="497" text-anchor="middle" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">
+    4. Output Moderation &amp; Guardrails
+  </text>
+
+  <!-- ================= CONNECTING ARROWS ================= -->
+  <!-- Col 1 -> Col 2 -->
+  <line x1="252" y1="204" x2="278" y2="204" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <line x1="252" y1="418" x2="278" y2="418" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+  <!-- Col 2 -> Col 3 -->
+  <line x1="556" y1="158" x2="582" y2="158" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <line x1="556" y1="295" x2="582" y2="295" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <line x1="556" y1="450" x2="582" y2="450" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+  <!-- Col 3 -> Col 4 -->
+  <line x1="816" y1="204" x2="842" y2="204" stroke="#a5b4fc" stroke-width="2" marker-end="url(#arrow-indigo)" />
+  <line x1="816" y1="418" x2="842" y2="418" stroke="#a5b4fc" stroke-width="2" marker-end="url(#arrow-indigo)" />
+
+  <!-- Bottom Feedback Loop Bar -->
+  <path d="M 959 522 L 959 544 L 140 544 L 140 526" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-blue)" />
+  <rect x="335" y="532" width="430" height="24" rx="12" fill="#091326" stroke="#2563eb" stroke-width="1.2" />
+  <text x="550" y="548" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5" font-weight="600">
+    Continuous Eval, Red-Teaming &amp; Reflexion Feedback Loop → Prompt &amp; Decoding Refinement
+  </text>
+</svg>

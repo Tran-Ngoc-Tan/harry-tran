@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">Claude Academy Ecosystem and Learning Architecture</title>
+  <desc id="desc">Architectural diagram mapping Claude Academy's six core tracks: AI Fluency and the 4D Model, Claude Code CLI, Claude API and Platform Engineering, Model Context Protocol (MCP), Enterprise Cloud Deployments on Amazon Bedrock and Google Cloud Vertex AI, and Credentials across free badges and Pearson VUE certifications.</desc>
+
+  <defs>
+    <style>
+      .font-sans { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title-text { fill: #f8fafc; font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
+      .subtitle-text { fill: #93c5fd; font-size: 11.5px; font-weight: 500; }
+      .col-label { fill: #60a5fa; font-size: 10.5px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+      .card-title { fill: #f8fafc; font-size: 13.5px; font-weight: 700; }
+      .card-sub { fill: #a5b4fc; font-size: 10.5px; font-weight: 600; }
+      .body-text { fill: #cbd5e1; font-size: 10.5px; font-weight: 400; }
+      .chip-text { fill: #e0e7ff; font-size: 9.8px; font-weight: 600; }
+      .badge-text { fill: #f8fafc; font-size: 9.5px; font-weight: 700; }
+      .flow-text { fill: #f8fafc; font-size: 10.5px; font-weight: 600; }
+      .flow-sub { fill: #94a3b8; font-size: 9.2px; font-weight: 500; }
+    </style>
+
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0f2347"/>
+      <stop offset="50%" stop-color="#132d5e"/>
+      <stop offset="100%" stop-color="#0f2347"/>
+    </linearGradient>
+
+    <linearGradient id="accentBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc"/>
+    </marker>
+  </defs>
+
+  <!-- Root Midnight Navy Canvas -->
+  <rect x="2" y="2" width="1096" height="576" rx="16" fill="#091326" stroke="#1e3a5f" stroke-width="2"/>
+
+  <!-- Top Header Banner -->
+  <rect x="20" y="18" width="1060" height="56" rx="10" fill="url(#headerGrad)" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="38" y="42" class="font-sans title-text">CLAUDE ACADEMY — CURRICULUM &amp; PLATFORM ARCHITECTURE</text>
+  <text x="38" y="61" class="font-sans subtitle-text">academy.claude.com • Free Self-Paced Ecosystem Mastery Across Fluency, Local Agents, API, MCP, Cloud &amp; Certification</text>
+  <rect x="892" y="29" width="170" height="34" rx="7" fill="#091326" stroke="#60a5fa" stroke-width="1"/>
+  <text x="977" y="44" text-anchor="middle" class="font-sans badge-text">LEVEL 2: PRODUCTS &amp; CLOUD</text>
+  <text x="977" y="57" text-anchor="middle" class="font-mono" fill="#60a5fa" font-size="9.5">6 CORE LEARNING TRACKS</text>
+
+  <!-- Column Headers -->
+  <text x="28" y="96" class="font-sans col-label">1. Human Fluency &amp; Local CLI</text>
+  <text x="382" y="96" class="font-sans col-label">2. Core API &amp; Open Protocol Layer</text>
+  <text x="746" y="96" class="font-sans col-label">3. Cloud Governance &amp; Credentials</text>
+
+  <!-- ==================== COLUMN 1 (x=24..354) ==================== -->
+  <!-- Card 1: AI Fluency & Personal Collaboration -->
+  <rect x="24" y="106" width="330" height="178" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="24" y="106" width="330" height="30" rx="10" fill="#10203b"/>
+  <rect x="24" y="126" width="330" height="10" fill="#10203b"/>
+  <circle cx="42" cy="121" r="6" fill="#2563eb"/>
+  <text x="56" y="125" class="font-sans card-title">Track 1: AI Fluency &amp; Claude.ai</text>
+
+  <text x="38" y="152" class="font-sans card-sub">The 4D Collaboration Framework</text>
+  <rect x="38" y="160" width="146" height="26" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="111" y="176" text-anchor="middle" class="font-sans chip-text">1. Delegation (Scope)</text>
+  <rect x="192" y="160" width="146" height="26" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="265" y="176" text-anchor="middle" class="font-sans chip-text">2. Description (Context)</text>
+  <rect x="38" y="192" width="146" height="26" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="111" y="208" text-anchor="middle" class="font-sans chip-text">3. Discernment (Verify)</text>
+  <rect x="192" y="192" width="146" height="26" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="265" y="208" text-anchor="middle" class="font-sans chip-text">4. Diligence (Safety)</text>
+
+  <text x="38" y="236" class="font-sans card-sub">Claude.ai Product Surfaces</text>
+  <rect x="38" y="244" width="96" height="26" rx="5" fill="#091326" stroke="#60a5fa" stroke-width="0.8"/>
+  <text x="86" y="261" text-anchor="middle" class="font-sans chip-text">Projects</text>
+  <rect x="141" y="244" width="96" height="26" rx="5" fill="#091326" stroke="#60a5fa" stroke-width="0.8"/>
+  <text x="189" y="261" text-anchor="middle" class="font-sans chip-text">Artifacts</text>
+  <rect x="244" y="244" width="94" height="26" rx="5" fill="#091326" stroke="#60a5fa" stroke-width="0.8"/>
+  <text x="291" y="261" text-anchor="middle" class="font-sans chip-text">Connectors</text>
+
+  <!-- Card 2: Claude Code CLI -->
+  <rect x="24" y="300" width="330" height="196" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="24" y="300" width="330" height="30" rx="10" fill="#10203b"/>
+  <rect x="24" y="320" width="330" height="10" fill="#10203b"/>
+  <circle cx="42" cy="315" r="6" fill="#60a5fa"/>
+  <text x="56" y="319" class="font-sans card-title">Track 2: Claude Code (Agentic CLI)</text>
+
+  <text x="38" y="346" class="font-sans card-sub">Terminal Execution Loop</text>
+  <rect x="38" y="354" width="300" height="28" rx="6" fill="#091326" stroke="#2563eb" stroke-width="1"/>
+  <text x="188" y="372" text-anchor="middle" class="font-mono" fill="#93c5fd" font-size="9.5">Explore → Plan → Multi-File Edit → Verify</text>
+
+  <text x="38" y="401" class="font-sans card-sub">Memory, Extensibility &amp; Guardrails</text>
+  <rect x="38" y="410" width="146" height="28" rx="5" fill="#10203b" stroke="#60a5fa" stroke-width="0.9"/>
+  <text x="111" y="428" text-anchor="middle" class="font-mono" fill="#e0e7ff" font-size="10">CLAUDE.md Memory</text>
+  <rect x="192" y="410" width="146" height="28" rx="5" fill="#10203b" stroke="#60a5fa" stroke-width="0.9"/>
+  <text x="265" y="428" text-anchor="middle" class="font-sans chip-text">Lifecycle Hooks</text>
+
+  <rect x="38" y="446" width="146" height="28" rx="5" fill="#10203b" stroke="#a5b4fc" stroke-width="0.9"/>
+  <text x="111" y="464" text-anchor="middle" class="font-sans chip-text">Slash Commands</text>
+  <rect x="192" y="446" width="146" height="28" rx="5" fill="#10203b" stroke="#a5b4fc" stroke-width="0.9"/>
+  <text x="265" y="464" text-anchor="middle" class="font-sans chip-text">Isolated Subagents</text>
+
+  <!-- ==================== COLUMN 2 (x=378..720) ==================== -->
+  <!-- Card 3: Claude API & Platform Engineering -->
+  <rect x="378" y="106" width="342" height="178" rx="10" fill="#0c1930" stroke="#2563eb" stroke-width="1.5"/>
+  <rect x="378" y="106" width="342" height="30" rx="10" fill="#10203b"/>
+  <rect x="378" y="126" width="342" height="10" fill="#10203b"/>
+  <circle cx="396" cy="121" r="6" fill="#2563eb"/>
+  <text x="410" y="125" class="font-sans card-title">Track 3: Claude API &amp; Platform Engineering</text>
+
+  <text x="392" y="152" class="font-sans card-sub">Messages API Runtime &amp; Optimization</text>
+  <rect x="392" y="160" width="152" height="26" rx="5" fill="#10203b" stroke="#60a5fa" stroke-width="0.9"/>
+  <text x="468" y="177" text-anchor="middle" class="font-sans chip-text">System Prompts</text>
+  <rect x="552" y="160" width="154" height="26" rx="5" fill="#10203b" stroke="#60a5fa" stroke-width="0.9"/>
+  <text x="629" y="177" text-anchor="middle" class="font-sans chip-text">Context Windowing</text>
+
+  <rect x="392" y="192" width="152" height="26" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="468" y="209" text-anchor="middle" class="font-sans chip-text">Structured Tool Use</text>
+  <rect x="552" y="192" width="154" height="26" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="629" y="209" text-anchor="middle" class="font-sans chip-text">Extended Thinking</text>
+
+  <rect x="392" y="224" width="152" height="26" rx="5" fill="#091326" stroke="#a5b4fc" stroke-width="0.9"/>
+  <text x="468" y="241" text-anchor="middle" class="font-sans chip-text">Prompt Caching</text>
+  <rect x="552" y="224" width="154" height="26" rx="5" fill="#091326" stroke="#a5b4fc" stroke-width="0.9"/>
+  <text x="629" y="241" text-anchor="middle" class="font-sans chip-text">Streaming &amp; Scaling</text>
+
+  <text x="549" y="271" text-anchor="middle" class="font-mono" fill="#93c5fd" font-size="9.5">Schema Validation • Token Budgets • Async Batching</text>
+
+  <!-- Card 4: Model Context Protocol (MCP) -->
+  <rect x="378" y="300" width="342" height="196" rx="10" fill="#0c1930" stroke="#60a5fa" stroke-width="1.5"/>
+  <rect x="378" y="300" width="342" height="30" rx="10" fill="#10203b"/>
+  <rect x="378" y="320" width="342" height="10" fill="#10203b"/>
+  <circle cx="396" cy="315" r="6" fill="#a5b4fc"/>
+  <text x="410" y="319" class="font-sans card-title">Track 4: Model Context Protocol (MCP)</text>
+
+  <text x="392" y="346" class="font-sans card-sub">Topology &amp; Transport Layers</text>
+  <rect x="392" y="354" width="94" height="26" rx="5" fill="#091326" stroke="#60a5fa" stroke-width="0.9"/>
+  <text x="439" y="371" text-anchor="middle" class="font-sans chip-text">MCP Host</text>
+  <rect x="502" y="354" width="94" height="26" rx="5" fill="#091326" stroke="#60a5fa" stroke-width="0.9"/>
+  <text x="549" y="371" text-anchor="middle" class="font-sans chip-text">MCP Client</text>
+  <rect x="612" y="354" width="94" height="26" rx="5" fill="#091326" stroke="#a5b4fc" stroke-width="0.9"/>
+  <text x="659" y="371" text-anchor="middle" class="font-sans chip-text">MCP Server</text>
+
+  <line x1="486" y1="367" x2="500" y2="367" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)"/>
+  <line x1="596" y1="367" x2="610" y2="367" stroke="#a5b4fc" stroke-width="1.4" marker-end="url(#arrowIndigo)"/>
+
+  <rect x="392" y="388" width="152" height="22" rx="4" fill="#10203b" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="468" y="403" text-anchor="middle" class="font-mono" fill="#cbd5e1" font-size="9.5">stdio (Local Process)</text>
+  <rect x="552" y="388" width="154" height="22" rx="4" fill="#10203b" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="629" y="403" text-anchor="middle" class="font-mono" fill="#cbd5e1" font-size="9.5">Streamable HTTP (Remote)</text>
+
+  <text x="392" y="427" class="font-sans card-sub">Three Core Primitives &amp; Security Boundaries</text>
+  <rect x="392" y="435" width="98" height="24" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="441" y="451" text-anchor="middle" class="font-sans chip-text">Tools (Model)</text>
+  <rect x="500" y="435" width="98" height="24" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="549" y="451" text-anchor="middle" class="font-sans chip-text">Resources (App)</text>
+  <rect x="608" y="435" width="98" height="24" rx="5" fill="#10203b" stroke="#2563eb" stroke-width="0.9"/>
+  <text x="657" y="451" text-anchor="middle" class="font-sans chip-text">Prompts (User)</text>
+
+  <rect x="392" y="465" width="314" height="22" rx="4" fill="#091326" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="549" y="480" text-anchor="middle" class="font-sans" fill="#93c5fd" font-size="9.5">Capability Scoping • Consent Prompts • Path/Auth Isolation</text>
+
+  <!-- ==================== COLUMN 3 (x=744..1076) ==================== -->
+  <!-- Card 5: Enterprise Cloud Deployments -->
+  <rect x="744" y="106" width="332" height="178" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="744" y="106" width="332" height="30" rx="10" fill="#10203b"/>
+  <rect x="744" y="126" width="332" height="10" fill="#10203b"/>
+  <circle cx="762" cy="121" r="6" fill="#2563eb"/>
+  <text x="776" y="125" class="font-sans card-title">Track 5: Enterprise Cloud Platforms</text>
+
+  <rect x="758" y="148" width="304" height="56" rx="7" fill="#10203b" stroke="#2563eb" stroke-width="1"/>
+  <text x="770" y="166" class="font-sans card-sub">Amazon Bedrock (AWS)</text>
+  <text x="770" y="182" class="font-sans body-text">• IAM Policies &amp; AWS PrivateLink Isolation</text>
+  <text x="770" y="196" class="font-sans body-text">• Unified AWS Billing &amp; Cross-Region Profiles</text>
+
+  <rect x="758" y="214" width="304" height="56" rx="7" fill="#10203b" stroke="#60a5fa" stroke-width="1"/>
+  <text x="770" y="232" class="font-sans card-sub">Google Cloud Vertex AI (GCP)</text>
+  <text x="770" y="248" class="font-sans body-text">• GCP IAM, VPC Service Controls &amp; Private Access</text>
+  <text x="770" y="262" class="font-sans body-text">• Regional Data Residency &amp; Unified GCP Billing</text>
+
+  <!-- Card 6: Credentials & Ecosystem -->
+  <rect x="744" y="300" width="332" height="196" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="744" y="300" width="332" height="30" rx="10" fill="#10203b"/>
+  <rect x="744" y="320" width="332" height="10" fill="#10203b"/>
+  <circle cx="762" cy="315" r="6" fill="#60a5fa"/>
+  <text x="776" y="319" class="font-sans card-title">Track 6: Credentials &amp; Verification</text>
+
+  <rect x="758" y="342" width="304" height="62" rx="7" fill="#091326" stroke="#60a5fa" stroke-width="1"/>
+  <rect x="974" y="349" width="78" height="18" rx="4" fill="#1d4ed8"/>
+  <text x="1013" y="361" text-anchor="middle" class="font-sans badge-text">PUBLIC • FREE</text>
+  <text x="770" y="360" class="font-sans card-sub">Claude Academy Badges</text>
+  <text x="770" y="377" class="font-sans body-text">• Free account on academy.claude.com</text>
+  <text x="770" y="392" class="font-sans body-text">• Self-paced quizzes → Digital Badges</text>
+
+  <rect x="758" y="414" width="304" height="70" rx="7" fill="#10203b" stroke="#a5b4fc" stroke-width="1"/>
+  <rect x="960" y="421" width="92" height="18" rx="4" fill="#312e81" stroke="#a5b4fc" stroke-width="0.7"/>
+  <text x="1006" y="433" text-anchor="middle" class="font-sans badge-text">PROCTORED EXAM</text>
+  <text x="770" y="433" class="font-sans card-sub">Claude Certification (Pearson VUE)</text>
+  <text x="770" y="450" class="font-sans body-text">• Associate • Developer • Architect Tracks</text>
+  <text x="770" y="465" class="font-sans body-text">• Gated via Claude Partner Network (Credly)</text>
+
+  <!-- ==================== CONNECTORS BETWEEN COLUMNS ==================== -->
+  <!-- Track 1 -> Track 3 -->
+  <line x1="354" y1="195" x2="376" y2="195" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <!-- Track 2 -> Track 4 -->
+  <line x1="354" y1="398" x2="376" y2="398" stroke="#a5b4fc" stroke-width="1.8" marker-end="url(#arrowIndigo)"/>
+  <!-- Track 3 <-> Track 4 vertical link -->
+  <line x1="549" y1="284" x2="549" y2="298" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+  <!-- Track 3 -> Track 5 -->
+  <line x1="720" y1="195" x2="742" y2="195" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <!-- Track 4 -> Track 6 (competency & ecosystem) -->
+  <line x1="720" y1="398" x2="742" y2="398" stroke="#a5b4fc" stroke-width="1.8" marker-end="url(#arrowIndigo)"/>
+
+  <!-- ==================== BOTTOM PROGRESSION RIBBON ==================== -->
+  <rect x="24" y="512" width="1052" height="48" rx="9" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="42" y="532" class="font-sans col-label">END-TO-END MASTERY FLOW</text>
+  <text x="42" y="548" class="font-sans flow-sub">From individual 4D prompt fluency to governed cloud architectures</text>
+
+  <rect x="296" y="520" width="136" height="32" rx="6" fill="#10203b" stroke="#2563eb" stroke-width="1"/>
+  <text x="364" y="540" text-anchor="middle" class="font-sans flow-text">1. 4D &amp; Claude.ai</text>
+
+  <line x1="434" y1="536" x2="452" y2="536" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <rect x="454" y="520" width="136" height="32" rx="6" fill="#10203b" stroke="#2563eb" stroke-width="1"/>
+  <text x="522" y="540" text-anchor="middle" class="font-sans flow-text">2. Claude Code CLI</text>
+
+  <line x1="592" y1="536" x2="610" y2="536" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <rect x="612" y="520" width="144" height="32" rx="6" fill="#10203b" stroke="#60a5fa" stroke-width="1"/>
+  <text x="684" y="540" text-anchor="middle" class="font-sans flow-text">3. Claude API + MCP</text>
+
+  <line x1="758" y1="536" x2="776" y2="536" stroke="#60a5fa" stroke-width="1.5" marker-end="url(#arrowBlue)"/>
+
+  <rect x="778" y="520" width="142" height="32" rx="6" fill="#10203b" stroke="#60a5fa" stroke-width="1"/>
+  <text x="849" y="540" text-anchor="middle" class="font-sans flow-text">4. Bedrock / Vertex</text>
+
+  <line x1="922" y1="536" x2="940" y2="536" stroke="#a5b4fc" stroke-width="1.5" marker-end="url(#arrowIndigo)"/>
+
+  <rect x="942" y="520" width="120" height="32" rx="6" fill="url(#accentBlue)"/>
+  <text x="1002" y="540" text-anchor="middle" class="font-sans flow-text">5. Credentialed</text>
+</svg>

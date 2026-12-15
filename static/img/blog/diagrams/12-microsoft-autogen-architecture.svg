@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="100%" height="100%" role="img" aria-label="Architecture Diagram for Microsoft AutoGen">
+  <defs>
+    <style>
+      .title { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #f8fafc; letter-spacing: 0.4px; }
+      .subtitle { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 11.5px; font-weight: 400; fill: #94a3b8; }
+      .section-label { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 10.5px; font-weight: 700; fill: #60a5fa; letter-spacing: 0.9px; text-transform: uppercase; }
+      .card-title { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700; fill: #f8fafc; }
+      .card-text { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 400; fill: #cbd5e1; }
+      .badge-text { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 9.5px; font-weight: 700; fill: #f8fafc; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.2px; fill: #a5b4fc; }
+      .arrow-label { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 9.5px; font-weight: 600; fill: #93c5fd; }
+    </style>
+
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091326" />
+      <stop offset="100%" stop-color="#060d1b" />
+    </linearGradient>
+
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#60a5fa" />
+    </marker>
+
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#a5b4fc" />
+    </marker>
+  </defs>
+
+  <!-- Main Canvas -->
+  <rect x="2" y="2" width="1096" height="576" rx="16" fill="url(#bgGrad)" stroke="#1e3a5f" stroke-width="2" />
+
+  <!-- Subtle Grid Dots -->
+  <g opacity="0.12" fill="#60a5fa">
+    <circle cx="40" cy="80" r="1" /><circle cx="140" cy="80" r="1" /><circle cx="240" cy="80" r="1" /><circle cx="340" cy="80" r="1" />
+    <circle cx="440" cy="80" r="1" /><circle cx="540" cy="80" r="1" /><circle cx="640" cy="80" r="1" /><circle cx="740" cy="80" r="1" />
+    <circle cx="840" cy="80" r="1" /><circle cx="940" cy="80" r="1" /><circle cx="1040" cy="80" r="1" />
+  </g>
+
+  <!-- Header Bar -->
+  <rect x="24" y="18" width="1052" height="56" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <rect x="24" y="18" width="6" height="56" rx="3" fill="#2563eb" />
+  <text x="44" y="42" class="title">MICROSOFT AUTOGEN v0.4 — LAYERED ACTOR &amp; MULTI-AGENT ARCHITECTURE</text>
+  <text x="44" y="60" class="subtitle">github.com/microsoft/autogen  |  Level 3: Event-Driven Actor Runtime, AgentChat Teams, Extensions, Studio UI &amp; Magentic-One</text>
+  <rect x="926" y="30" width="136" height="30" rx="15" fill="#10203b" stroke="#2563eb" stroke-width="1.2" />
+  <text x="994" y="49" text-anchor="middle" class="badge-text">v0.4 ACTOR MODEL</text>
+
+  <!-- COLUMN 1: FOUNDATION RUNTIME & EXTENSIONS -->
+  <rect x="24" y="92" width="320" height="466" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="40" y="114" class="section-label">1. RUNTIME &amp; EXTENSIONS (FOUNDATION)</text>
+
+  <!-- Card 1A: autogen-core Actor Model -->
+  <rect x="38" y="128" width="292" height="128" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="48" y="137" width="84" height="18" rx="4" fill="#2563eb" />
+  <text x="90" y="150" text-anchor="middle" class="badge-text">autogen-core</text>
+  <text x="142" y="150" class="card-title">Actor Message Passing</text>
+  <text x="48" y="172" class="card-text">• RoutedAgent &amp; typed @message_handler</text>
+  <text x="48" y="190" class="card-text">• Async non-blocking actor isolation</text>
+  <text x="48" y="208" class="card-text">• MessageContext (sender, cancellation)</text>
+  <text x="48" y="228" class="mono">AgentId(type, key) -&gt; send / publish</text>
+
+  <!-- Arrow 1A -> 1B -->
+  <line x1="184" y1="256" x2="184" y2="274" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+  <!-- Card 1B: Pub/Sub & Distributed Runtime -->
+  <rect x="38" y="278" width="292" height="124" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="48" y="287" width="84" height="18" rx="4" fill="#2563eb" />
+  <text x="90" y="300" text-anchor="middle" class="badge-text">RUNTIME</text>
+  <text x="142" y="300" class="card-title">Pub/Sub &amp; Distributed Host</text>
+  <text x="48" y="322" class="card-text">• TopicId &amp; @type_subscription routing</text>
+  <text x="48" y="340" class="card-text">• SingleThreadedAgentRuntime (local)</text>
+  <text x="48" y="358" class="card-text">• GrpcWorkerAgentRuntime (cross-node)</text>
+  <text x="48" y="378" class="mono">Python &lt;-- protobuf / gRPC --&gt; .NET</text>
+
+  <!-- Arrow 1B -> 1C -->
+  <line x1="184" y1="402" x2="184" y2="420" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+  <!-- Card 1C: autogen-ext -->
+  <rect x="38" y="424" width="292" height="120" rx="8" fill="#10203b" stroke="#60a5fa" stroke-width="1.1" />
+  <rect x="48" y="433" width="84" height="18" rx="4" fill="#1d4ed8" />
+  <text x="90" y="446" text-anchor="middle" class="badge-text">autogen-ext</text>
+  <text x="142" y="446" class="card-title">Pluggable Integrations</text>
+  <text x="48" y="468" class="card-text">• OpenAI, Azure OpenAI &amp; Anthropic clients</text>
+  <text x="48" y="486" class="card-text">• DockerCommandLineCodeExecutor sandbox</text>
+  <text x="48" y="504" class="card-text">• Playwright web &amp; LangChain tool adapters</text>
+  <text x="48" y="524" class="mono">autogen_ext.models.* | code_executors.*</text>
+
+  <!-- Connector Col 1 -> Col 2 -->
+  <path d="M 344 192 L 366 192" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+  <path d="M 344 484 L 356 484 L 356 344 L 366 344" fill="none" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+
+  <!-- COLUMN 2: HIGH-LEVEL TASK API & VISUAL STUDIO -->
+  <rect x="370" y="92" width="366" height="466" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="386" y="114" class="section-label">2. TASK API &amp; LOW-CODE UI (AGENTCHAT + STUDIO)</text>
+
+  <!-- Card 2A: AgentChat Teams -->
+  <rect x="384" y="128" width="338" height="148" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="394" y="137" width="114" height="18" rx="4" fill="#2563eb" />
+  <text x="451" y="150" text-anchor="middle" class="badge-text">autogen-agentchat</text>
+  <text x="518" y="150" class="card-title">Team Patterns</text>
+
+  <!-- 3 Mini Team Pills -->
+  <rect x="394" y="166" width="102" height="58" rx="6" fill="#0c1930" stroke="#2563eb" stroke-width="1" />
+  <text x="445" y="184" text-anchor="middle" class="mono">RoundRobin</text>
+  <text x="445" y="200" text-anchor="middle" class="card-text">Deterministic</text>
+  <text x="445" y="214" text-anchor="middle" class="card-text">turn-taking</text>
+
+  <rect x="502" y="166" width="102" height="58" rx="6" fill="#0c1930" stroke="#2563eb" stroke-width="1" />
+  <text x="553" y="184" text-anchor="middle" class="mono">Selector</text>
+  <text x="553" y="200" text-anchor="middle" class="card-text">LLM-routed</text>
+  <text x="553" y="214" text-anchor="middle" class="card-text">next speaker</text>
+
+  <rect x="610" y="166" width="102" height="58" rx="6" fill="#0c1930" stroke="#a5b4fc" stroke-width="1" />
+  <text x="661" y="184" text-anchor="middle" class="mono">Swarm</text>
+  <text x="661" y="200" text-anchor="middle" class="card-text">Decentralized</text>
+  <text x="661" y="214" text-anchor="middle" class="card-text">HandoffMessage</text>
+
+  <text x="394" y="244" class="card-text">• AssistantAgent, CodeExecutorAgent, UserProxyAgent</text>
+  <text x="394" y="262" class="mono">await team.run_stream(task=...) -&gt; Console</text>
+
+  <!-- Arrow 2A -> 2B -->
+  <line x1="553" y1="276" x2="553" y2="294" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+  <!-- Card 2B: Termination, State & Memory -->
+  <rect x="384" y="298" width="338" height="114" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="394" y="307" width="96" height="18" rx="4" fill="#1d4ed8" />
+  <text x="442" y="320" text-anchor="middle" class="badge-text">CONTROL PLANE</text>
+  <text x="500" y="320" class="card-title">Termination &amp; State</text>
+  <text x="394" y="342" class="card-text">• Composable TerminationCondition ( | and &amp; )</text>
+  <text x="394" y="360" class="mono">MaxMessageTermination | TextMentionTermination</text>
+  <text x="394" y="378" class="card-text">• Checkpointing via save_state() / load_state()</text>
+  <text x="394" y="396" class="card-text">• Built-in ListMemory &amp; HITL UserProxyAgent</text>
+
+  <!-- Arrow 2B -> 2C -->
+  <line x1="553" y1="412" x2="553" y2="430" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+
+  <!-- Card 2C: AutoGen Studio -->
+  <rect x="384" y="434" width="338" height="110" rx="8" fill="#10203b" stroke="#a5b4fc" stroke-width="1.1" />
+  <rect x="394" y="443" width="106" height="18" rx="4" fill="#4338ca" />
+  <text x="447" y="456" text-anchor="middle" class="badge-text">autogen-studio</text>
+  <text x="510" y="456" class="card-title">Visual Low-Code Workbench</text>
+  <text x="394" y="478" class="card-text">• Declarative JSON team &amp; component builder</text>
+  <text x="394" y="496" class="card-text">• Real-time async event &amp; message-flow graph</text>
+  <text x="394" y="514" class="card-text">• Interactive pause / resume &amp; HITL playground</text>
+  <text x="394" y="532" class="mono">autogenstudio ui --port 8081</text>
+
+  <!-- Connector Col 2 -> Col 3 -->
+  <path d="M 736 202 L 758 202" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+  <path d="M 736 488 L 758 488" fill="none" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+
+  <!-- COLUMN 3: MAGENTIC-ONE & STRATEGIC EVOLUTION -->
+  <rect x="762" y="92" width="314" height="466" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="778" y="114" class="section-label">3. MAGENTIC-ONE &amp; EVOLUTION</text>
+
+  <!-- Card 3A: Magentic-One Generalist System -->
+  <rect x="776" y="128" width="286" height="278" rx="8" fill="#10203b" stroke="#60a5fa" stroke-width="1.2" />
+  <rect x="786" y="137" width="104" height="18" rx="4" fill="#2563eb" />
+  <text x="838" y="150" text-anchor="middle" class="badge-text">MAGENTIC-ONE</text>
+  <text x="900" y="150" class="card-title">GAIA Generalist</text>
+
+  <!-- Orchestrator Box -->
+  <rect x="786" y="164" width="266" height="62" rx="6" fill="#091326" stroke="#60a5fa" stroke-width="1.1" />
+  <text x="796" y="182" class="card-title">Orchestrator (Dual-Ledger Loop)</text>
+  <text x="796" y="199" class="card-text">• Outer Task Ledger: facts, guesses, plan</text>
+  <text x="796" y="216" class="card-text">• Inner Progress Ledger: stall &amp; replanning</text>
+
+  <!-- Fan-out lines from Orchestrator -->
+  <line x1="840" y1="226" x2="840" y2="244" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+  <line x1="919" y1="226" x2="919" y2="244" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+  <line x1="998" y1="226" x2="998" y2="244" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+
+  <!-- Worker Agent Boxes -->
+  <rect x="786" y="248" width="266" height="44" rx="6" fill="#0c1930" stroke="#2563eb" stroke-width="1" />
+  <text x="796" y="266" class="mono">MultimodalWebSurfer</text>
+  <text x="796" y="282" class="card-text">Playwright browser + DOM/vision grounding</text>
+
+  <rect x="786" y="298" width="266" height="44" rx="6" fill="#0c1930" stroke="#2563eb" stroke-width="1" />
+  <text x="796" y="316" class="mono">FileSurfer</text>
+  <text x="796" y="332" class="card-text">Markdown/PDF/CSV inspection &amp; navigation</text>
+
+  <rect x="786" y="348" width="266" height="46" rx="6" fill="#0c1930" stroke="#2563eb" stroke-width="1" />
+  <text x="796" y="366" class="mono">MagenticOneCoder + Terminal</text>
+  <text x="796" y="382" class="card-text">Code generation + sandboxed execution</text>
+
+  <!-- Arrow 3A -> 3B -->
+  <line x1="919" y1="406" x2="919" y2="424" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+
+  <!-- Card 3B: Strategic Evolution -->
+  <rect x="776" y="428" width="286" height="116" rx="8" fill="#10203b" stroke="#a5b4fc" stroke-width="1.1" />
+  <rect x="786" y="437" width="136" height="18" rx="4" fill="#4338ca" />
+  <text x="854" y="450" text-anchor="middle" class="badge-text">STRATEGIC EVOLUTION</text>
+  <text x="786" y="472" class="card-title">Microsoft Agent Framework</text>
+  <text x="786" y="490" class="card-text">• Unifies AutoGen v0.4 + Semantic Kernel</text>
+  <text x="786" y="508" class="card-text">• Actor routing + enterprise telemetry/filters</text>
+  <text x="786" y="528" class="mono">AutoGen v0.4 -&gt; Production Blueprint</text>
+</svg>

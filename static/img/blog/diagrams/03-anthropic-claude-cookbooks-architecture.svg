@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Architecture Diagram for Anthropic Cookbook (Claude Cookbooks)</title>
+  <desc id="diagram-desc">High-level architectural map of the anthropics/claude-cookbooks repository showing capabilities and multimodal ingestion, agent workflow patterns and tool integration, evaluation and cost optimization layers, and the production transfer pipeline.</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.02em; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #cbd5e1; }
+      .badge-text { font-size: 11px; font-weight: 700; fill: #60a5fa; letter-spacing: 0.06em; }
+      .col-header { font-size: 13px; font-weight: 700; fill: #60a5fa; letter-spacing: 0.01em; }
+      .card-title { font-size: 13px; font-weight: 700; fill: #f8fafc; }
+      .card-line { font-size: 11.2px; font-weight: 400; fill: #cbd5e1; }
+      .card-accent { font-size: 10.8px; font-weight: 600; fill: #a5b4fc; }
+      .pipe-title { font-size: 12px; font-weight: 700; fill: #f8fafc; }
+      .pipe-sub { font-size: 10.5px; font-weight: 400; fill: #cbd5e1; }
+      .section-tag { font-size: 11px; font-weight: 700; fill: #a5b4fc; letter-spacing: 0.05em; }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="2" y="2" width="1096" height="576" rx="18" fill="#091326" stroke="#1e3a5f" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="38" y="44" class="font-sans title">Anthropic Cookbook (claude-cookbooks) — Recipe Architecture</text>
+  <text x="38" y="66" class="font-sans subtitle">Production-transferable .ipynb patterns for capabilities, agentic orchestration, tool use, evals &amp; cost economics</text>
+
+  <!-- Level Badge -->
+  <rect x="862" y="26" width="200" height="32" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="962" y="46" text-anchor="middle" class="font-sans badge-text">LEVEL 1 • FOUNDATIONS</text>
+
+  <!-- Divider -->
+  <line x1="38" y1="82" x2="1062" y2="82" stroke="#1e3a5f" stroke-width="1"/>
+
+  <!-- ================= COLUMN 1: CAPABILITIES & MULTIMODAL ================= -->
+  <rect x="38" y="98" width="320" height="322" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="52" y="110" width="292" height="26" rx="6" fill="#10203b" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="198" y="127" text-anchor="middle" class="font-sans col-header">capabilities/ &amp; multimodal/</text>
+
+  <!-- Subcard 1.1 -->
+  <rect x="52" y="146" width="292" height="82" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="66" y="166" class="font-sans card-title">Contextual Retrieval &amp; Hybrid RAG</text>
+  <text x="66" y="185" class="font-sans card-line">• Prepend situational context to chunks</text>
+  <text x="66" y="201" class="font-sans card-line">• Embeddings + BM25 lexical + Reranking</text>
+  <text x="66" y="217" class="font-sans card-accent">Reduces lost-context retrieval failures</text>
+
+  <!-- Subcard 1.2 -->
+  <rect x="52" y="238" width="292" height="82" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="66" y="258" class="font-sans card-title">Knowledge Graph &amp; Classification</text>
+  <text x="66" y="277" class="font-sans card-line">• Structured SPO triple extraction</text>
+  <text x="66" y="293" class="font-sans card-line">• Entity resolution without brittle regex</text>
+  <text x="66" y="309" class="font-sans card-accent">Domain summarization &amp; summary indexing</text>
+
+  <!-- Subcard 1.3 -->
+  <rect x="52" y="330" width="292" height="76" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="66" y="350" class="font-sans card-title">Multimodal &amp; Vision Parsing</text>
+  <text x="66" y="369" class="font-sans card-line">• Charts, diagrams, forms &amp; invoices</text>
+  <text x="66" y="385" class="font-sans card-line">• Multi-image comparative analysis</text>
+
+  <!-- ================= COLUMN 2: PATTERNS, TOOLS & SKILLS ================= -->
+  <rect x="390" y="98" width="320" height="322" rx="12" fill="#0c1930" stroke="#2563eb" stroke-width="1.8"/>
+  <rect x="404" y="110" width="292" height="26" rx="6" fill="#10203b" stroke="#2563eb" stroke-width="1"/>
+  <text x="550" y="127" text-anchor="middle" class="font-sans col-header">patterns/agents/, tool_use/ &amp; skills/</text>
+
+  <!-- Subcard 2.1 -->
+  <rect x="404" y="146" width="292" height="82" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="418" y="166" class="font-sans card-title">Deterministic Workflows</text>
+  <text x="418" y="185" class="font-sans card-line">• Prompt Chaining with programmatic gates</text>
+  <text x="418" y="201" class="font-sans card-line">• Routing to specialized prompts/models</text>
+  <text x="418" y="217" class="font-sans card-accent">Parallelization: sectioning &amp; voting</text>
+
+  <!-- Subcard 2.2 -->
+  <rect x="404" y="238" width="292" height="82" rx="8" fill="#10203b" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="418" y="258" class="font-sans card-title">Autonomous Agent Patterns</text>
+  <text x="418" y="277" class="font-sans card-line">• Orchestrator-Workers task breakdown</text>
+  <text x="418" y="293" class="font-sans card-line">• Evaluator-Optimizer iterative loops</text>
+  <text x="418" y="309" class="font-sans card-accent">skills/ &amp; managed_agents/ bundles</text>
+
+  <!-- Subcard 2.3 -->
+  <rect x="404" y="330" width="292" height="76" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="418" y="350" class="font-sans card-title">Production Tool Use (tool_use/)</text>
+  <text x="418" y="369" class="font-sans card-line">• NL-to-SQL with schema self-correction</text>
+  <text x="418" y="385" class="font-sans card-line">• Calculators, ticket APIs &amp; parallel calls</text>
+
+  <!-- ================= COLUMN 3: EVALS, THIRD PARTY & COST ================= -->
+  <rect x="742" y="98" width="320" height="322" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="756" y="110" width="292" height="26" rx="6" fill="#10203b" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="902" y="127" text-anchor="middle" class="font-sans col-header">evals/, cost_optimization/ &amp; 3rd-party</text>
+
+  <!-- Subcard 3.1 -->
+  <rect x="756" y="146" width="292" height="82" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="770" y="166" class="font-sans card-title">Automated Evaluation Harnesses</text>
+  <text x="770" y="185" class="font-sans card-line">• Synthetic test-case generation</text>
+  <text x="770" y="201" class="font-sans card-line">• Code-based &amp; LLM-as-judge grading</text>
+  <text x="770" y="217" class="font-sans card-accent">Empirical prompt benchmarking loops</text>
+
+  <!-- Subcard 3.2 -->
+  <rect x="756" y="238" width="292" height="82" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="770" y="258" class="font-sans card-title">Production Cost Economics</text>
+  <text x="770" y="277" class="font-sans card-line">• Prompt Caching (cache_control) breakpoints</text>
+  <text x="770" y="293" class="font-sans card-line">• System, tools &amp; static corpus reuse</text>
+  <text x="770" y="309" class="font-sans card-accent">Message Batches API for async scale</text>
+
+  <!-- Subcard 3.3 -->
+  <rect x="756" y="330" width="292" height="76" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="770" y="350" class="font-sans card-title">Third-Party Integrations</text>
+  <text x="770" y="369" class="font-sans card-line">• Vector stores (Pinecone) &amp; search APIs</text>
+  <text x="770" y="385" class="font-sans card-line">• Domain embeddings (Voyage AI)</text>
+
+  <!-- Inter-column Connectors -->
+  <line x1="358" y1="255" x2="386" y2="255" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <line x1="710" y1="255" x2="738" y2="255" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <!-- Feedback loop arc from Evals back to Patterns -->
+  <path d="M 756 175 C 728 175, 728 205, 714 205" fill="none" stroke="#a5b4fc" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-indigo)"/>
+
+  <!-- ================= BOTTOM PIPELINE: NOTEBOOK TO PRODUCTION ================= -->
+  <rect x="38" y="442" width="1024" height="118" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="56" y="465" class="font-sans section-tag">END-TO-END PRODUCTION TRANSFER LIFECYCLE (NOTEBOOK TO SERVICE)</text>
+
+  <!-- Vertical Connectors from Columns to Pipeline -->
+  <line x1="198" y1="420" x2="198" y2="472" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="550" y1="420" x2="550" y2="472" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="902" y1="420" x2="902" y2="472" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 1 -->
+  <rect x="54" y="478" width="176" height="66" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="142" y="502" text-anchor="middle" class="font-sans pipe-title">1. Recipe Validation</text>
+  <text x="142" y="520" text-anchor="middle" class="font-sans pipe-sub">Prototype in .ipynb</text>
+  <text x="142" y="534" text-anchor="middle" class="font-sans pipe-sub">Structured I/O contracts</text>
+
+  <line x1="230" y1="511" x2="254" y2="511" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 2 -->
+  <rect x="258" y="478" width="176" height="66" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="346" y="502" text-anchor="middle" class="font-sans pipe-title">2. Context &amp; Caching</text>
+  <text x="346" y="520" text-anchor="middle" class="font-sans pipe-sub">Hybrid RAG + KG triples</text>
+  <text x="346" y="534" text-anchor="middle" class="font-sans pipe-sub">cache_control breakpoints</text>
+
+  <line x1="434" y1="511" x2="458" y2="511" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 3 -->
+  <rect x="462" y="478" width="176" height="66" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="550" y="502" text-anchor="middle" class="font-sans pipe-title">3. Workflow / Agent</text>
+  <text x="550" y="520" text-anchor="middle" class="font-sans pipe-sub">Routes, chains or loops</text>
+  <text x="550" y="534" text-anchor="middle" class="font-sans pipe-sub">Skills &amp; schema guards</text>
+
+  <line x1="638" y1="511" x2="662" y2="511" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 4 -->
+  <rect x="666" y="478" width="176" height="66" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="754" y="502" text-anchor="middle" class="font-sans pipe-title">4. Tool &amp; Data Exec</text>
+  <text x="754" y="520" text-anchor="middle" class="font-sans pipe-sub">NL-to-SQL &amp; service APIs</text>
+  <text x="754" y="534" text-anchor="middle" class="font-sans pipe-sub">Parallel tool dispatch</text>
+
+  <line x1="842" y1="511" x2="866" y2="511" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Stage 5 -->
+  <rect x="870" y="478" width="176" height="66" rx="8" fill="#10203b" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="958" y="502" text-anchor="middle" class="font-sans pipe-title">5. Eval &amp; Batch Scale</text>
+  <text x="958" y="520" text-anchor="middle" class="font-sans pipe-sub">CI eval regression gates</text>
+  <text x="958" y="534" text-anchor="middle" class="font-sans pipe-sub">Async Message Batches</text>
+</svg>

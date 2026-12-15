@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="100%" height="100%" role="img" aria-label="Architecture Diagram for Microsoft Generative AI for Beginners">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc"/>
+    </marker>
+    <linearGradient id="header-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#091326" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect x="4" y="4" width="1092" height="572" rx="18" fill="#091326" stroke="#1e3a5f" stroke-width="2"/>
+  <rect x="6" y="6" width="1088" height="58" rx="16" fill="url(#header-glow)"/>
+
+  <!-- Header -->
+  <text x="32" y="34" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="18" font-weight="700">Microsoft Generative AI for Beginners — 21-Lesson Architecture</text>
+  <text x="32" y="53" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12" font-weight="500">Learn &amp; Build Dual-Language Curriculum (Python / TypeScript) · Model-Agnostic Cloud &amp; Local Execution</text>
+
+  <rect x="852" y="19" width="216" height="28" rx="14" fill="#10203b" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="960" y="37" text-anchor="middle" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.6">LEVEL 2 · AI PRODUCTS &amp; CLOUD</text>
+
+  <line x1="32" y1="68" x2="1068" y2="68" stroke="#1e3a5f" stroke-width="1"/>
+
+  <!-- Tier 1: 4-Phase Curriculum Progression -->
+  <text x="32" y="88" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">1. LEARN &amp; BUILD CURRICULUM TRAJECTORY (LESSONS 1–21)</text>
+
+  <!-- Phase 1 -->
+  <rect x="32" y="98" width="235" height="78" rx="10" fill="#0c1930" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="46" y="119" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">PHASE 1 · LESSONS 1–5</text>
+  <text x="46" y="137" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">Foundations &amp; Prompting</text>
+  <text x="46" y="154" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Tokens, Model Eval, Responsible AI</text>
+  <text x="46" y="168" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">System Prompts, Few-Shot &amp; CoT</text>
+
+  <line x1="267" y1="137" x2="292" y2="137" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Phase 2 -->
+  <rect x="296" y="98" width="242" height="78" rx="10" fill="#0c1930" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="310" y="119" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">PHASE 2 · LESSONS 6–11</text>
+  <text x="310" y="137" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">Core Application Builders</text>
+  <text x="310" y="154" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Text, Chat State, Vector Search</text>
+  <text x="310" y="168" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">DALL-E, Low-Code, Function Calling</text>
+
+  <line x1="538" y1="137" x2="563" y2="137" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Phase 3 -->
+  <rect x="567" y="98" width="242" height="78" rx="10" fill="#0c1930" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="581" y="119" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">PHASE 3 · LESSONS 12–15</text>
+  <text x="581" y="137" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">Production UX, Sec &amp; RAG</text>
+  <text x="581" y="154" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Streaming UX &amp; Prompt Security</text>
+  <text x="581" y="168" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">LLMOps Lifecycle &amp; Grounded RAG</text>
+
+  <line x1="809" y1="137" x2="834" y2="137" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+
+  <!-- Phase 4 -->
+  <rect x="838" y="98" width="230" height="78" rx="10" fill="#0c1930" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="852" y="119" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700">PHASE 4 · LESSONS 16–21</text>
+  <text x="852" y="137" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="13" font-weight="700">Agents, SLMs &amp; Scaling</text>
+  <text x="852" y="154" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11">Open Weights, Agents, Fine-Tuning</text>
+  <text x="852" y="168" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Phi SLMs &amp; Capstone Synthesis</text>
+
+  <!-- Tier 2 Left: Dual-Language Application Runtime Layer -->
+  <rect x="32" y="196" width="694" height="226" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="48" y="218" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">2. DUAL-LANGUAGE APPLICATION RUNTIME (PYTHON &amp; TYPESCRIPT / .NET AGENTS)</text>
+
+  <!-- Runtime Step A -->
+  <rect x="48" y="232" width="144" height="114" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="60" y="252" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="700">L3 · L12 · L13</text>
+  <text x="60" y="270" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">UX &amp; Guardrails</text>
+  <text x="60" y="290" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Token Streaming UI</text>
+  <text x="60" y="307" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Injection Defense</text>
+  <text x="60" y="324" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Content Safety</text>
+  <text x="60" y="339" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Optimistic Fallbacks</text>
+
+  <line x1="192" y1="288" x2="213" y2="288" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <!-- Runtime Step B -->
+  <rect x="217" y="232" width="152" height="114" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="229" y="252" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="700">L4 · L5 · L6 · L7</text>
+  <text x="229" y="270" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">Prompt &amp; Memory</text>
+  <text x="229" y="290" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• System Role Framing</text>
+  <text x="229" y="307" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Few-Shot &amp; CoT</text>
+  <text x="229" y="324" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Message Array State</text>
+  <text x="229" y="339" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Sliding Context Window</text>
+
+  <line x1="369" y1="288" x2="390" y2="288" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <!-- Runtime Step C -->
+  <rect x="394" y="232" width="154" height="114" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="406" y="252" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="700">L8 · L9 · L11 · L15</text>
+  <text x="406" y="270" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">Grounding &amp; Tools</text>
+  <text x="406" y="290" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Vector Cosine Search</text>
+  <text x="406" y="307" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• RAG Corpus Grounding</text>
+  <text x="406" y="324" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• JSON Function Schemas</text>
+  <text x="406" y="339" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">DALL-E Asset Pipelines</text>
+
+  <line x1="548" y1="288" x2="569" y2="288" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <!-- Runtime Step D -->
+  <rect x="573" y="232" width="137" height="114" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="585" y="252" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10" font-weight="700">L14 · L17</text>
+  <text x="585" y="270" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">Agent &amp; LLMOps</text>
+  <text x="585" y="290" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Plan / Act / Observe</text>
+  <text x="585" y="307" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• Python &amp; .NET Loops</text>
+  <text x="585" y="324" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">• CI/CD Eval Harness</text>
+  <text x="585" y="339" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10">Trace &amp; Cost Telemetry</text>
+
+  <!-- Feedback Loop Arrow -->
+  <path d="M 641 346 L 641 360 L 293 360 L 293 349" fill="none" stroke="#a5b4fc" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow-indigo)"/>
+  <rect x="405" y="351" width="132" height="16" rx="4" fill="#0c1930"/>
+  <text x="471" y="362" text-anchor="middle" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="9.5" font-weight="600">Iterative Tool &amp; Agent Loop</text>
+
+  <!-- SDK & Localization Banner -->
+  <rect x="48" y="376" width="662" height="32" rx="7" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="379" y="396" text-anchor="middle" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="600">Unified SDK Layer: OpenAI / Azure AI Inference · Low-Code Bridges (L10) · Community-Translated in 40–50+ Languages</text>
+
+  <!-- Connector between Runtime and Model Layer -->
+  <line x1="726" y1="309" x2="749" y2="309" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
+
+  <!-- Tier 2 Right: Vendor-Agnostic Model Abstraction Layer -->
+  <rect x="752" y="196" width="316" height="226" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="768" y="218" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">3. VENDOR-AGNOSTIC MODEL LAYER (L2, L16, L19)</text>
+
+  <!-- Model Provider 1 -->
+  <rect x="768" y="232" width="284" height="54" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="782" y="252" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">Azure OpenAI &amp; OpenAI API</text>
+  <text x="782" y="270" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">GPT-4 / GPT-4o · Embeddings · DALL-E · Content Filters</text>
+
+  <!-- Model Provider 2 -->
+  <rect x="768" y="296" width="284" height="54" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="782" y="316" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">GitHub Models &amp; Hugging Face</text>
+  <text x="782" y="334" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Llama · Mistral · Open-Weight Swap &amp; Benchmarking</text>
+
+  <!-- Model Provider 3 -->
+  <rect x="768" y="360" width="284" height="50" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="782" y="380" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12.5" font-weight="700">Ollama &amp; Microsoft Foundry Local</text>
+  <text x="782" y="397" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Phi Small Language Models (SLMs) · Offline &amp; Edge</text>
+
+  <!-- Vertical Connectors down to Governance Plane -->
+  <line x1="205" y1="422" x2="205" y2="442" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="545" y1="422" x2="545" y2="442" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+  <line x1="910" y1="422" x2="910" y2="442" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)"/>
+
+  <!-- Tier 3: Governance & Production Scaling Plane -->
+  <rect x="32" y="446" width="1036" height="114" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="48" y="468" fill="#60a5fa" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">4. PRODUCTION STRATEGY, SECURITY &amp; UNIT ECONOMICS PLANE (LESSONS 13, 14, 18–21)</text>
+
+  <!-- Strategy Box 1 -->
+  <rect x="48" y="480" width="320" height="66" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="62" y="500" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12" font-weight="700">Adaptation Decision Matrix (L18)</text>
+  <text x="62" y="518" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Prompting (Behavior) → RAG (Fresh Facts)</text>
+  <text x="62" y="534" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Fine-Tuning (Domain Style &amp; Format Adherence)</text>
+
+  <!-- Strategy Box 2 -->
+  <rect x="388" y="480" width="324" height="66" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="402" y="500" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12" font-weight="700">Security &amp; Trust Boundaries (L3, L13)</text>
+  <text x="402" y="518" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Prompt Injection · Data Exfiltration · Key Vaults</text>
+  <text x="402" y="534" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Rate Limiting · Grounded Citations &amp; Bias Audits</text>
+
+  <!-- Strategy Box 3 -->
+  <rect x="732" y="480" width="320" height="66" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="746" y="500" fill="#f8fafc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="12" font-weight="700">SLMs &amp; Production Scaling (L19–L21)</text>
+  <text x="746" y="518" fill="#cbd5e1" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">Phi-Family Edge Inference &amp; Cost Routing</text>
+  <text x="746" y="534" fill="#a5b4fc" font-family="Inter, Plus Jakarta Sans, system-ui, sans-serif" font-size="10.5">LLMOps Telemetry · CI/CD Evals · Capstone Apps</text>
+</svg>

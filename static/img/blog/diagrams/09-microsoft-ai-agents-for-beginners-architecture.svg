@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="100%" height="100%" role="img" aria-labelledby="title desc">
+  <title id="title">Microsoft AI Agents for Beginners — 18-Lesson Curriculum &amp; Runtime Architecture</title>
+  <desc id="desc">Architecture diagram mapping the 18 lessons of microsoft/ai-agents-for-beginners across Foundations (00-05), Microsoft Agent Framework Orchestration &amp; Protocols (07-14), and Production, Edge &amp; Security Hardening (06, 10, 15-18).</desc>
+
+  <defs>
+    <style>
+      .font-sans { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; }
+      .font-mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .title { font-size: 18px; font-weight: 700; fill: #f8fafc; letter-spacing: 0.4px; }
+      .subtitle { font-size: 12px; font-weight: 500; fill: #93c5fd; }
+      .col-title { font-size: 13px; font-weight: 700; fill: #60a5fa; letter-spacing: 0.6px; text-transform: uppercase; }
+      .card-title { font-size: 13px; font-weight: 700; fill: #f8fafc; }
+      .card-sub { font-size: 11px; font-weight: 500; fill: #cbd5e1; }
+      .badge { font-size: 10px; font-weight: 700; fill: #a5b4fc; }
+      .footer-title { font-size: 12px; font-weight: 700; fill: #f8fafc; }
+      .footer-sub { font-size: 11px; font-weight: 400; fill: #cbd5e1; }
+    </style>
+
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091326" />
+      <stop offset="100%" stop-color="#071020" />
+    </linearGradient>
+
+    <linearGradient id="mafGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#2563eb" stop-opacity="0.18" />
+    </linearGradient>
+
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa" />
+    </marker>
+
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc" />
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect x="4" y="4" width="1092" height="572" rx="18" fill="url(#bgGrad)" stroke="#1e3a5f" stroke-width="2" />
+
+  <!-- Top Header -->
+  <rect x="24" y="20" width="1052" height="54" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="42" y="44" class="font-sans title">Microsoft AI Agents for Beginners — 18-Lesson Architecture</text>
+  <text x="42" y="62" class="font-sans subtitle">Python 3.12+  •  Microsoft Agent Framework (MAF)  •  Microsoft Foundry Agent Service  •  50+ Languages</text>
+  <rect x="866" y="31" width="194" height="32" rx="7" fill="#10203b" stroke="#2563eb" stroke-width="1.2" />
+  <text x="963" y="51" text-anchor="middle" class="font-mono badge">github.com/microsoft/ai-agents</text>
+
+  <!-- Column 1: Foundations & Single-Agent Loop (Lessons 00-05) -->
+  <rect x="24" y="90" width="320" height="382" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="42" y="116" class="font-sans col-title">1. Foundations &amp; Tooling (00–05)</text>
+
+  <!-- Card 1A -->
+  <rect x="40" y="132" width="288" height="92" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2" />
+  <text x="54" y="154" class="font-mono badge">LESSONS 00–01</text>
+  <text x="54" y="174" class="font-sans card-title">Setup &amp; Core Agent Anatomy</text>
+  <text x="54" y="193" class="font-sans card-sub">• Python 3.12+ venv, GitHub Models / Foundry</text>
+  <text x="54" y="210" class="font-sans card-sub">• Sensors, Actuators &amp; Autonomous Loops</text>
+
+  <!-- Card 1B -->
+  <rect x="40" y="242" width="288" height="92" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="54" y="264" class="font-mono badge">LESSONS 02–03</text>
+  <text x="54" y="284" class="font-sans card-title">Frameworks &amp; Design Patterns</text>
+  <text x="54" y="303" class="font-sans card-sub">• Framework Abstractions &amp; Orchestrators</text>
+  <text x="54" y="320" class="font-sans card-sub">• Deterministic vs. Autonomous Taxonomy</text>
+
+  <!-- Card 1C -->
+  <rect x="40" y="352" width="288" height="102" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2" />
+  <text x="54" y="374" class="font-mono badge">LESSONS 04–05</text>
+  <text x="54" y="394" class="font-sans card-title">Tool Use &amp; Agentic RAG</text>
+  <text x="54" y="413" class="font-sans card-sub">• Function Calling, APIs &amp; Schema Validation</text>
+  <text x="54" y="430" class="font-sans card-sub">• Dynamic Query Formulation &amp; Inspection</text>
+  <text x="54" y="446" class="font-sans card-sub">• Iterative Retrieval Refinement</text>
+
+  <!-- Internal vertical flow Col 1 -->
+  <line x1="184" y1="224" x2="184" y2="239" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+  <line x1="184" y1="334" x2="184" y2="349" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+  <!-- Column 2: MAF Core, Cognition & Interop Protocols (Lessons 07-14) -->
+  <rect x="374" y="90" width="352" height="382" rx="12" fill="#0c1930" stroke="#2563eb" stroke-width="1.8" />
+  <text x="392" y="116" class="font-sans col-title">2. MAF Orchestration &amp; Protocols (07–14)</text>
+
+  <!-- MAF Banner -->
+  <rect x="390" y="132" width="320" height="62" rx="9" fill="url(#mafGrad)" stroke="#60a5fa" stroke-width="1.4" />
+  <text x="404" y="153" class="font-mono badge">LESSON 14 • CORE RUNTIME</text>
+  <text x="404" y="172" class="font-sans card-title">Microsoft Agent Framework (MAF)</text>
+  <text x="404" y="187" class="font-sans card-sub">agent-framework-core  |  foundry  |  orchestrations</text>
+
+  <!-- Card 2B -->
+  <rect x="390" y="208" width="320" height="84" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="404" y="228" class="font-mono badge">LESSONS 07–09</text>
+  <text x="404" y="246" class="font-sans card-title">Planning, Multi-Agent &amp; Metacognition</text>
+  <text x="404" y="264" class="font-sans card-sub">• Goal Decomposition &amp; HandoffBuilder Topologies</text>
+  <text x="404" y="280" class="font-sans card-sub">• Critic-Generator Self-Reflection &amp; Re-Planning</text>
+
+  <!-- Card 2C -->
+  <rect x="390" y="304" width="320" height="76" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="404" y="324" class="font-mono badge">LESSONS 12–13</text>
+  <text x="404" y="342" class="font-sans card-title">Context Engineering &amp; Memory</text>
+  <text x="404" y="360" class="font-sans card-sub">• Summarization Reducers &amp; Scratchpad Isolation</text>
+  <text x="404" y="375" class="font-sans card-sub">• Mem0 &amp; Cognee Knowledge Graphs + Embeddings</text>
+
+  <!-- Card 2D -->
+  <rect x="390" y="392" width="320" height="66" rx="9" fill="#10203b" stroke="#a5b4fc" stroke-width="1.2" />
+  <text x="404" y="411" class="font-mono badge">LESSON 11 • INTEROPERABILITY</text>
+  <text x="404" y="429" class="font-sans card-title">MCP, A2A &amp; NLWeb Protocols</text>
+  <text x="404" y="446" class="font-sans card-sub">• Dynamic Tool Discovery &amp; Cross-Agent Delegation</text>
+
+  <!-- Column 3: Production, Edge & Hardening Plane (06, 10, 15-18) -->
+  <rect x="756" y="90" width="320" height="382" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="774" y="116" class="font-sans col-title">3. Production, Edge &amp; Trust (06, 10, 15–18)</text>
+
+  <!-- Card 3A -->
+  <rect x="772" y="132" width="288" height="76" rx="9" fill="#10203b" stroke="#2563eb" stroke-width="1.2" />
+  <text x="786" y="152" class="font-mono badge">LESSONS 10 &amp; 16</text>
+  <text x="786" y="170" class="font-sans card-title">Microsoft Foundry Cloud Hosting</text>
+  <text x="786" y="187" class="font-sans card-sub">• Cost-Aware Routing, Caching &amp; Concurrency</text>
+  <text x="786" y="202" class="font-sans card-sub">• Traces/Spans, Eval Pipelines &amp; Smoke Tests</text>
+
+  <!-- Card 3B -->
+  <rect x="772" y="218" width="288" height="72" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="786" y="238" class="font-mono badge">LESSON 15</text>
+  <text x="786" y="256" class="font-sans card-title">Computer Use &amp; Browser Agents</text>
+  <text x="786" y="273" class="font-sans card-sub">• Vision Reasoning + Playwright / browser-use</text>
+
+  <!-- Card 3C -->
+  <rect x="772" y="300" width="288" height="72" rx="9" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="786" y="320" class="font-mono badge">LESSON 17</text>
+  <text x="786" y="338" class="font-sans card-title">Local &amp; On-Device SLMs</text>
+  <text x="786" y="355" class="font-sans card-sub">• Foundry Local (Qwen/Phi), ChromaDB &amp; MCP</text>
+
+  <!-- Card 3D -->
+  <rect x="772" y="382" width="288" height="76" rx="9" fill="#10203b" stroke="#60a5fa" stroke-width="1.3" />
+  <text x="786" y="402" class="font-mono badge">LESSONS 06 &amp; 18 • GOVERNANCE</text>
+  <text x="786" y="420" class="font-sans card-title">Trustworthy &amp; Hardened Agents</text>
+  <text x="786" y="437" class="font-sans card-sub">• Injection Defense, Guardrails &amp; HITL Gates</text>
+  <text x="786" y="451" class="font-sans card-sub">• JCS + PyNaCl Cryptographic Audit Receipts</text>
+
+  <!-- Inter-Column Connectors -->
+  <line x1="344" y1="178" x2="371" y2="178" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="344" y1="286" x2="371" y2="286" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="344" y1="404" x2="371" y2="404" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+  <line x1="726" y1="170" x2="753" y2="170" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowBlue)" />
+  <line x1="726" y1="254" x2="753" y2="254" stroke="#a5b4fc" stroke-width="2" marker-end="url(#arrowIndigo)" />
+  <line x1="726" y1="336" x2="753" y2="336" stroke="#a5b4fc" stroke-width="2" marker-end="url(#arrowIndigo)" />
+  <line x1="726" y1="420" x2="753" y2="420" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+  <!-- Bottom Cross-Cutting Governance & Tooling Plane -->
+  <rect x="24" y="488" width="1052" height="68" rx="12" fill="#0c1930" stroke="#2563eb" stroke-width="1.4" />
+  <text x="42" y="512" class="font-sans footer-title">Cross-Cutting Developer, Telemetry &amp; Localization Plane</text>
+  <text x="42" y="532" class="font-sans footer-sub">• Pinned Jupyter Notebooks (agent-framework-core==1.10.0)   • Azure AI Search &amp; Foundry Endpoints   • OpenTelemetry Spans &amp; Evaluators   • 50+ Language Translations</text>
+
+  <!-- Downward telemetry connectors -->
+  <line x1="184" y1="472" x2="184" y2="485" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+  <line x1="550" y1="472" x2="550" y2="485" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+  <line x1="916" y1="472" x2="916" y2="485" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+</svg>

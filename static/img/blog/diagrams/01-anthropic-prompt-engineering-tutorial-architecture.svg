@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Anthropic Prompt Engineering Interactive Tutorial Architecture</title>
+  <desc id="diagram-desc">Dual-format delivery (Python Jupyter Notebooks and Claude for Sheets) feeding into the 9-chapter progressive prompt engineering curriculum and 3-part Appendix, converging into a 10-part modular production prompt template.</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: Inter, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.01em; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #a5b4fc; }
+      .tier-label { font-size: 11px; font-weight: 700; fill: #60a5fa; text-transform: uppercase; letter-spacing: 0.08em; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #f8fafc; }
+      .card-sub { font-size: 11.5px; font-weight: 500; fill: #cbd5e1; }
+      .chip-text { font-size: 10.5px; font-weight: 600; fill: #e2e8f0; }
+      .code-text { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; fill: #93c5fd; }
+      .badge-text { font-size: 10px; font-weight: 700; fill: #f8fafc; }
+    </style>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10203b"/>
+      <stop offset="100%" stop-color="#0c1930"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a5b4fc"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect x="2" y="2" width="1096" height="576" rx="18" fill="#091326" stroke="#1e3a5f" stroke-width="2"/>
+
+  <!-- Top Header Banner -->
+  <rect x="24" y="20" width="1052" height="62" rx="12" fill="url(#headerGrad)" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="38" y="34" width="6" height="34" rx="3" fill="#2563eb"/>
+  <text x="56" y="47" class="font-sans title">Anthropic Prompt Engineering Interactive Tutorial</text>
+  <text x="56" y="67" class="font-sans subtitle">anthropics/prompt-eng-interactive-tutorial  •  Dual-Format Delivery, 9-Chapter Curriculum &amp; 10-Part Prompt Stack</text>
+  <rect x="886" y="35" width="172" height="30" rx="15" fill="#172b4d" stroke="#2563eb" stroke-width="1"/>
+  <text x="972" y="54" text-anchor="middle" class="font-sans badge-text">LEVEL 1 • FOUNDATIONS</text>
+
+  <!-- COLUMN 1: Dual Delivery & Runtime Layer (x=24..254, w=230) -->
+  <rect x="24" y="98" width="230" height="352" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="40" y="120" class="font-sans tier-label">1. Dual Delivery Runtimes</text>
+
+  <!-- Card: Python Jupyter Notebooks -->
+  <rect x="38" y="134" width="202" height="146" rx="10" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <rect x="48" y="144" width="64" height="18" rx="9" fill="#2563eb"/>
+  <text x="80" y="157" text-anchor="middle" class="font-sans badge-text">DEVELOPER</text>
+  <text x="48" y="180" class="font-sans card-title">Jupyter Notebooks</text>
+  <text x="48" y="197" class="font-sans code-text">*.ipynb + anthropic SDK</text>
+  <text x="48" y="216" class="font-sans card-sub">• Anthropic 1P / Bedrock / Vertex</text>
+  <text x="48" y="233" class="font-sans card-sub">• %store MODEL_NAME &amp; API_KEY</text>
+  <text x="48" y="250" class="font-sans card-sub">• get_completion() + hints.py</text>
+  <text x="48" y="267" class="font-sans card-sub">• Automated regex validation</text>
+
+  <!-- Card: Claude for Sheets -->
+  <rect x="38" y="294" width="202" height="142" rx="10" fill="#10203b" stroke="#3b82f6" stroke-width="1.2"/>
+  <rect x="48" y="304" width="84" height="18" rx="9" fill="#1e3a8a" stroke="#60a5fa" stroke-width="0.8"/>
+  <text x="90" y="317" text-anchor="middle" class="font-sans badge-text">PM / ANALYST</text>
+  <text x="48" y="340" class="font-sans card-title">Claude for Sheets</text>
+  <text x="48" y="357" class="font-sans code-text">=CLAUDE(prompt, model, ...)</text>
+  <text x="48" y="376" class="font-sans card-sub">• Zero-code spreadsheet cells</text>
+  <text x="48" y="393" class="font-sans card-sub">• Side-by-side batch evals</text>
+  <text x="48" y="410" class="font-sans card-sub">• Built-in SCORE / HINT checks</text>
+  <text x="48" y="427" class="font-sans card-sub">• Instant cell iteration loop</text>
+
+  <!-- Arrows from Column 1 to Column 2 -->
+  <path d="M 254 206 L 282 206" stroke="#60a5fa" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+  <path d="M 254 365 L 282 365" stroke="#60a5fa" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+
+  <!-- COLUMN 2: Beginner & Intermediate Curriculum (x=288..792, w=504) -->
+  <!-- Tier 1: Beginner (Ch 1-3) -->
+  <rect x="288" y="98" width="504" height="122" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="304" y="120" class="font-sans tier-label">2. Beginner Foundations (Chapters 1 – 3)</text>
+
+  <!-- Ch 1 -->
+  <rect x="302" y="132" width="152" height="76" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="312" y="150" class="font-sans card-title">Ch 1: Prompt Basics</text>
+  <text x="312" y="167" class="font-sans card-sub">Messages API roles</text>
+  <text x="312" y="183" class="font-sans code-text">system / user / temp</text>
+  <text x="312" y="199" class="font-sans card-sub">max_tokens control</text>
+
+  <!-- Ch 2 -->
+  <rect x="464" y="132" width="152" height="76" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="474" y="150" class="font-sans card-title">Ch 2: Clear &amp; Direct</text>
+  <text x="474" y="167" class="font-sans card-sub">Golden Rule test</text>
+  <text x="474" y="183" class="font-sans card-sub">Explicit constraints</text>
+  <text x="474" y="199" class="font-sans card-sub">Zero hidden context</text>
+
+  <!-- Ch 3 -->
+  <rect x="626" y="132" width="152" height="76" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2"/>
+  <text x="636" y="150" class="font-sans card-title">Ch 3: Role Prompting</text>
+  <text x="636" y="167" class="font-sans card-sub">Persona calibration</text>
+  <text x="636" y="183" class="font-sans code-text">system="You are..."</text>
+  <text x="636" y="199" class="font-sans card-sub">Domain logic &amp; tone</text>
+
+  <!-- Arrow Tier 1 -> Tier 2 -->
+  <path d="M 540 220 L 540 238" stroke="#60a5fa" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+
+  <!-- Tier 2: Intermediate (Ch 4-7) -->
+  <rect x="288" y="244" width="504" height="206" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="304" y="266" class="font-sans tier-label">3. Intermediate Structural Control (Chapters 4 – 7)</text>
+
+  <!-- Ch 4 -->
+  <rect x="302" y="278" width="232" height="76" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="314" y="297" class="font-sans card-title">Ch 4: Data vs Instructions</text>
+  <text x="314" y="314" class="font-sans code-text">&lt;instructions&gt; / &lt;document&gt;</text>
+  <text x="314" y="331" class="font-sans card-sub">XML delimiters isolate inputs</text>
+  <text x="314" y="346" class="font-sans card-sub">Mitigates prompt injection</text>
+
+  <!-- Ch 5 -->
+  <rect x="546" y="278" width="232" height="76" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="558" y="297" class="font-sans card-title">Ch 5: Output &amp; Prefilling</text>
+  <text x="558" y="314" class="font-sans code-text">assistant: "{" or "&lt;json&gt;"</text>
+  <text x="558" y="331" class="font-sans card-sub">Speak for Claude to skip preamble</text>
+  <text x="558" y="346" class="font-sans card-sub">Enforce JSON / Markdown schema</text>
+
+  <!-- Ch 6 -->
+  <rect x="302" y="364" width="232" height="74" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="314" y="383" class="font-sans card-title">Ch 6: Precognition (CoT)</text>
+  <text x="314" y="400" class="font-sans code-text">&lt;thinking&gt; ... &lt;answer&gt;</text>
+  <text x="314" y="417" class="font-sans card-sub">Reason aloud before final output</text>
+  <text x="314" y="432" class="font-sans card-sub">Boosts multi-step logic accuracy</text>
+
+  <!-- Ch 7 -->
+  <rect x="546" y="364" width="232" height="74" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.2"/>
+  <text x="558" y="383" class="font-sans card-title">Ch 7: Using Examples</text>
+  <text x="558" y="400" class="font-sans code-text">&lt;examples&gt;&lt;example&gt;...</text>
+  <text x="558" y="417" class="font-sans card-sub">Zero-shot vs few-shot conditioning</text>
+  <text x="558" y="432" class="font-sans card-sub">Edge-case format demonstrations</text>
+
+  <!-- Arrows from Column 2 to Column 3 -->
+  <path d="M 792 162 L 820 162" stroke="#60a5fa" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+  <path d="M 792 346 L 820 346" stroke="#60a5fa" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
+
+  <!-- COLUMN 3: Advanced & 10-Part Production Stack (x=826..1076, w=250) -->
+  <rect x="826" y="98" width="250" height="352" rx="12" fill="#0c1930" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="842" y="120" class="font-sans tier-label">4. Advanced Synthesis (Ch 8–9)</text>
+
+  <!-- Ch 8 -->
+  <rect x="840" y="132" width="222" height="100" rx="8" fill="#10203b" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="852" y="152" class="font-sans card-title">Ch 8: Grounding &amp; Truth</text>
+  <text x="852" y="170" class="font-sans card-sub">• Explicit "I don't know" exit</text>
+  <text x="852" y="187" class="font-sans card-sub">• Quote-before-answer pattern</text>
+  <text x="852" y="204" class="font-sans card-sub">• Restrict to source evidence</text>
+  <text x="852" y="221" class="font-sans code-text">Eliminates hallucinations</text>
+
+  <!-- Ch 9: 10-Part Complex Prompt Stack -->
+  <rect x="840" y="244" width="222" height="194" rx="10" fill="url(#accentGrad)" stroke="#60a5fa" stroke-width="1.4"/>
+  <text x="852" y="264" class="font-sans card-title">Ch 9: 10-Part Prompt Stack</text>
+  <text x="852" y="281" class="font-sans chip-text">1. User Role / Task Context</text>
+  <text x="852" y="296" class="font-sans chip-text">2. Tone &amp; Style Directives</text>
+  <text x="852" y="311" class="font-sans chip-text">3. Detailed Task Rules</text>
+  <text x="852" y="326" class="font-sans chip-text">4. Few-Shot &lt;examples&gt;</text>
+  <text x="852" y="341" class="font-sans chip-text">5. Conversation History</text>
+  <text x="852" y="356" class="font-sans chip-text">6. Immediate Task / Input</text>
+  <text x="852" y="371" class="font-sans chip-text">7. &lt;thinking&gt; Scratchpad</text>
+  <text x="852" y="386" class="font-sans chip-text">8. Output Format &amp; Prefill</text>
+  <text x="852" y="401" class="font-sans chip-text">9. Grounding Guardrails</text>
+  <text x="852" y="416" class="font-sans chip-text">10. Legal / Finance / CS Workflows</text>
+
+  <!-- BOTTOM BAR: Appendix Advanced Methods & Validation Loop (x=24..1076, y=466..558) -->
+  <rect x="24" y="466" width="1052" height="92" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="40" y="486" class="font-sans tier-label">5. Appendix: Beyond Standard Prompting &amp; Evaluation Loop</text>
+
+  <!-- Appendix 10.1 -->
+  <rect x="38" y="496" width="240" height="50" rx="8" fill="#10203b" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="50" y="516" class="font-sans card-title">10.1 Chaining Prompts</text>
+  <text x="50" y="534" class="font-sans card-sub">Sequential multi-step pipelines</text>
+
+  <path d="M 278 521 L 302 521" stroke="#a5b4fc" stroke-width="2" fill="none" marker-end="url(#arrowIndigo)"/>
+
+  <!-- Appendix 10.2 -->
+  <rect x="308" y="496" width="240" height="50" rx="8" fill="#10203b" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="320" y="516" class="font-sans card-title">10.2 Tool Use (Functions)</text>
+  <text x="320" y="534" class="font-sans card-sub">Structured XML / JSON API calls</text>
+
+  <path d="M 548 521 L 572 521" stroke="#a5b4fc" stroke-width="2" fill="none" marker-end="url(#arrowIndigo)"/>
+
+  <!-- Appendix 10.3 -->
+  <rect x="578" y="496" width="240" height="50" rx="8" fill="#10203b" stroke="#4f46e5" stroke-width="1.2"/>
+  <text x="590" y="516" class="font-sans card-title">10.3 Search &amp; Retrieval</text>
+  <text x="590" y="534" class="font-sans card-sub">RAG context &amp; Wikipedia lookup</text>
+
+  <path d="M 818 521 L 842 521" stroke="#a5b4fc" stroke-width="2" fill="none" marker-end="url(#arrowIndigo)"/>
+
+  <!-- Eval & Iteration Loop -->
+  <rect x="848" y="496" width="214" height="50" rx="8" fill="#172b4d" stroke="#60a5fa" stroke-width="1.2"/>
+  <text x="860" y="516" class="font-sans card-title">Exercise Grading Loop</text>
+  <text x="860" y="534" class="font-sans card-sub">Regex checks • SCORE • Iterate</text>
+
+  <!-- Vertical connector from Ch 9 down to Appendix -->
+  <path d="M 951 438 L 951 460" stroke="#a5b4fc" stroke-width="2" fill="none" marker-end="url(#arrowIndigo)"/>
+</svg>

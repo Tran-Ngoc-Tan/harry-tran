@@ -1,10 +1,28 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import BrowserOnly from '@docusaurus/BrowserOnly';
 import Head from '@docusaurus/Head';
 import { useColorMode } from '@docusaurus/theme-common';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import ContactModal from './ContactModal';
+import BlogDrawer from './BlogDrawer';
+import { getBlogPostBySlug } from '../../data/blogPosts';
+
+function parseBlogHash(hash) {
+  if (!hash) {
+    return { open: false, slug: null };
+  }
+  const normalized = hash.replace(/^#/, '');
+  if (normalized === 'blog' || normalized === 'blog/') {
+    return { open: true, slug: null };
+  }
+  if (normalized.startsWith('blog/')) {
+    const slug = decodeURIComponent(normalized.slice('blog/'.length)).replace(/\/+$/, '');
+    const post = getBlogPostBySlug(slug);
+    return { open: true, slug: post ? post.slug : null };
+  }
+  return { open: false, slug: null };
+}
 
 function ThemeToggle() {
   const { colorMode, setColorMode } = useColorMode();
@@ -150,6 +168,58 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
   const [sdkMenuOpen, setSdkMenuOpen] = useState(false);
   const [sdkPlatform, setSdkPlatform] = useState('web');
   const [contactOpen, setContactOpen] = useState(false);
+  const [blogOpen, setBlogOpen] = useState(false);
+  const [activeBlogSlug, setActiveBlogSlug] = useState(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return undefined;
+    }
+    const syncFromHash = () => {
+      const parsed = parseBlogHash(window.location.hash);
+      setBlogOpen(parsed.open);
+      setActiveBlogSlug(parsed.slug);
+      if (parsed.open) {
+        setContactOpen(false);
+      }
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const openBlogIndex = useCallback(() => {
+    setContactOpen(false);
+    setBlogOpen(true);
+    setActiveBlogSlug(null);
+    if (typeof window !== 'undefined' && window.location.hash !== '#blog') {
+      window.location.hash = '#blog';
+    }
+  }, []);
+
+  const selectBlogPost = useCallback((slug) => {
+    setContactOpen(false);
+    setBlogOpen(true);
+    setActiveBlogSlug(slug);
+    if (typeof window !== 'undefined') {
+      const targetHash = `#blog/${slug}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+    }
+  }, []);
+
+  const closeBlog = useCallback(() => {
+    setBlogOpen(false);
+    setActiveBlogSlug(null);
+    if (typeof window !== 'undefined' && parseBlogHash(window.location.hash).open) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}`,
+      );
+    }
+  }, []);
   const navigationItems = [
     { name: 'Home', href: '#' },
     { name: 'Success Stories', href: '#success-stories' },
@@ -264,25 +334,54 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
 
           <div className="home-header__actions">
             <nav className="home-header__nav" aria-label="Main navigation">
-              {navigationItems.map((item) =>
-                item.name === 'Contact' ? (
+              {navigationItems.map((item) => {
+                if (item.name === 'Contact') {
+                  return (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      className={contactOpen ? 'is-contact-active' : undefined}
+                      aria-haspopup="dialog"
+                      aria-expanded={contactOpen}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        closeBlog();
+                        setContactOpen(true);
+                      }}
+                    >
+                      {item.name}
+                    </a>
+                  );
+                }
+                if (item.name === 'Blog') {
+                  return (
+                    <a
+                      key={item.name}
+                      href={item.href}
+                      className={blogOpen ? 'is-blog-active' : undefined}
+                      aria-haspopup="dialog"
+                      aria-expanded={blogOpen}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        openBlogIndex();
+                      }}
+                    >
+                      {item.name}
+                    </a>
+                  );
+                }
+                return (
                   <a
                     key={item.name}
                     href={item.href}
-                    className={contactOpen ? 'is-contact-active' : undefined}
-                    aria-haspopup="dialog"
-                    aria-expanded={contactOpen}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      setContactOpen(true);
+                    onClick={() => {
+                      if (blogOpen) closeBlog();
                     }}
                   >
                     {item.name}
                   </a>
-                ) : (
-                  <a key={item.name} href={item.href}>{item.name}</a>
-                ),
-              )}
+                );
+              })}
               {showMyLearning && (
                 <div
                   className="home-sdk-dropdown"
@@ -327,26 +426,57 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
 
         {mobileMenuOpen && (
           <nav id="home-mobile-navigation" className="home-header__mobile-nav" aria-label="Mobile navigation">
-            {navigationItems.map((item) =>
-              item.name === 'Contact' ? (
+            {navigationItems.map((item) => {
+              if (item.name === 'Contact') {
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className={contactOpen ? 'is-contact-active' : undefined}
+                    aria-haspopup="dialog"
+                    aria-expanded={contactOpen}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setMobileMenuOpen(false);
+                      closeBlog();
+                      setContactOpen(true);
+                    }}
+                  >
+                    {item.name}
+                  </a>
+                );
+              }
+              if (item.name === 'Blog') {
+                return (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    className={blogOpen ? 'is-blog-active' : undefined}
+                    aria-haspopup="dialog"
+                    aria-expanded={blogOpen}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setMobileMenuOpen(false);
+                      openBlogIndex();
+                    }}
+                  >
+                    {item.name}
+                  </a>
+                );
+              }
+              return (
                 <a
                   key={item.name}
                   href={item.href}
-                  className={contactOpen ? 'is-contact-active' : undefined}
-                  aria-haspopup="dialog"
-                  aria-expanded={contactOpen}
-                  onClick={(event) => {
-                    event.preventDefault();
+                  onClick={() => {
                     setMobileMenuOpen(false);
-                    setContactOpen(true);
+                    if (blogOpen) closeBlog();
                   }}
                 >
                   {item.name}
                 </a>
-              ) : (
-                <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)}>{item.name}</a>
-              ),
-            )}
+              );
+            })}
             {showMyLearning && (
               <div className="home-sdk-mobile">
                 <SDKMenuButton />
@@ -362,6 +492,13 @@ export default function Header({ showThemeToggle = false, showResumeLink = true 
         )}
       </header>
       <ContactModal isOpen={contactOpen} onClose={() => setContactOpen(false)} />
+      <BlogDrawer
+        isOpen={blogOpen}
+        activeSlug={activeBlogSlug}
+        onSelectPost={selectBlogPost}
+        onBackToIndex={openBlogIndex}
+        onClose={closeBlog}
+      />
     </>
   );
 }

@@ -1,0 +1,192 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="100%" height="100%" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Google Cloud Generative AI Repository and Vertex AI Architecture</title>
+  <desc id="diagram-desc">Vector architecture diagram illustrating github.com/GoogleCloudPlatform/generative-ai directory taxonomy, google-genai SDK client initialization, Gemini core capabilities, Imagen/Veo/Chirp multimodal extensions, RAG grounding, ADK agents, and enterprise GCP security perimeters.</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: Inter, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 20px; font-weight: 700; fill: #f8fafc; letter-spacing: -0.02em; }
+      .subtitle { font-size: 12.5px; font-weight: 500; fill: #a5b4fc; }
+      .col-label { font-size: 11px; font-weight: 700; fill: #60a5fa; text-transform: uppercase; letter-spacing: 0.08em; }
+      .card-title { font-size: 13.5px; font-weight: 700; fill: #f8fafc; }
+      .card-sub { font-size: 11px; font-weight: 600; fill: #60a5fa; }
+      .card-body { font-size: 11px; font-weight: 400; fill: #cbd5e1; }
+      .badge-text { font-size: 10.5px; font-weight: 600; fill: #f8fafc; }
+      .flow-text { font-size: 11.5px; font-weight: 600; fill: #cbd5e1; }
+    </style>
+    <linearGradient id="header-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10203b" />
+      <stop offset="100%" stop-color="#0c1930" />
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#10203b" stop-opacity="0.95" />
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc" />
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="2" y="2" width="1096" height="576" rx="20" fill="#091326" stroke="#1e3a5f" stroke-width="2" />
+
+  <!-- Subtle Grid Dots / Ambient Frame -->
+  <rect x="20" y="18" width="1060" height="66" rx="12" fill="url(#header-grad)" stroke="#1e3a5f" stroke-width="1.2" />
+  <rect x="34" y="34" width="6" height="34" rx="3" fill="#2563eb" />
+  <text x="52" y="47" class="font-sans title">GoogleCloudPlatform/generative-ai — Vertex AI &amp; Gen AI SDK Architecture</text>
+  <text x="52" y="67" class="font-sans subtitle">Level 2: AI Products &amp; Cloud · Unified google-genai SDK, Multimodal Gemini, Grounding, ADK &amp; Enterprise Controls</text>
+  <rect x="920" y="34" width="142" height="28" rx="14" fill="#2563eb" fill-opacity="0.22" stroke="#60a5fa" stroke-width="1" />
+  <text x="991" y="52" text-anchor="middle" class="font-sans badge-text">Vertex AI Production</text>
+
+  <!-- COLUMN 1: Setup, SDK & Open Models (x=24..284) -->
+  <rect x="24" y="98" width="260" height="398" rx="14" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="40" y="120" class="font-sans col-label">1. Access, Auth &amp; Model Clients</text>
+
+  <!-- setup-env/ -->
+  <rect x="38" y="134" width="232" height="102" rx="10" fill="#10203b" stroke="#2563eb" stroke-opacity="0.65" stroke-width="1.2" />
+  <text x="52" y="156" class="font-sans card-title">setup-env/ &amp; Identity</text>
+  <text x="52" y="173" class="font-sans card-sub">GCP Project &amp; ADC Bootstrap</text>
+  <text x="52" y="193" class="font-sans card-body">• Service accounts &amp; IAM least-privilege</text>
+  <text x="52" y="210" class="font-sans card-body">• Vertex AI Workbench &amp; Colab setup</text>
+  <text x="52" y="227" class="font-sans card-body">• API enablement &amp; quota validation</text>
+
+  <!-- google-genai SDK -->
+  <rect x="38" y="254" width="232" height="110" rx="10" fill="url(#accent-grad)" stroke="#60a5fa" stroke-width="1.4" />
+  <text x="52" y="276" class="font-sans card-title">google-genai Unified SDK</text>
+  <text x="52" y="293" class="font-sans card-sub">genai.Client(vertexai=True)</text>
+  <text x="52" y="313" class="font-sans card-body">• Sync, async &amp; SSE streaming clients</text>
+  <text x="52" y="330" class="font-sans card-body">• Explicit &amp; implicit context caching</text>
+  <text x="52" y="347" class="font-sans card-body">• Single interface: Gemini &amp; Live API</text>
+
+  <!-- open-models/ -->
+  <rect x="38" y="382" width="232" height="98" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="52" y="404" class="font-sans card-title">open-models/ Serving</text>
+  <text x="52" y="421" class="font-sans card-sub">Vertex AI Model Garden</text>
+  <text x="52" y="441" class="font-sans card-body">• Gemma &amp; Llama self-hosted weights</text>
+  <text x="52" y="458" class="font-sans card-body">• vLLM &amp; TGI GPU serving endpoints</text>
+
+  <!-- Arrow setup-env -> SDK -->
+  <line x1="154" y1="236" x2="154" y2="251" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+
+  <!-- COLUMN 2: Core gemini/ Directory & Specialist Modalities (x=306..786) -->
+  <rect x="306" y="98" width="480" height="398" rx="14" fill="#0c1930" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.4" />
+  <text x="324" y="120" class="font-sans col-label">2. Core gemini/ Platform &amp; Specialist Modalities</text>
+
+  <!-- Grid Row 1 -->
+  <rect x="322" y="134" width="216" height="82" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="334" y="154" class="font-sans card-title">getting-started/</text>
+  <text x="334" y="170" class="font-sans card-sub">Client Init &amp; Caching</text>
+  <text x="334" y="188" class="font-sans card-body">• Streaming vs batch calls</text>
+  <text x="334" y="204" class="font-sans card-body">• Prefix cache TTL &amp; token ROI</text>
+
+  <rect x="552" y="134" width="218" height="82" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="564" y="154" class="font-sans card-title">multimodal/</text>
+  <text x="564" y="170" class="font-sans card-sub">Long-Context Unified I/O</text>
+  <text x="564" y="188" class="font-sans card-body">• Native PDFs &amp; multi-hour video</text>
+  <text x="564" y="204" class="font-sans card-body">• Interleaved image &amp; audio streams</text>
+
+  <!-- Grid Row 2 -->
+  <rect x="322" y="228" width="216" height="82" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="334" y="248" class="font-sans card-title">function-calling/</text>
+  <text x="334" y="264" class="font-sans card-sub">Native Tool Execution</text>
+  <text x="334" y="282" class="font-sans card-body">• Parallel &amp; sequential tool calls</text>
+  <text x="334" y="298" class="font-sans card-body">• OpenAPI &amp; Live API bindings</text>
+
+  <rect x="552" y="228" width="218" height="82" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="564" y="248" class="font-sans card-title">controlled-generation/</text>
+  <text x="564" y="264" class="font-sans card-sub">Structured Outputs</text>
+  <text x="564" y="282" class="font-sans card-body">• Strict JSON Schema &amp; Enums</text>
+  <text x="564" y="298" class="font-sans card-body">• Pydantic response_schema binding</text>
+
+  <!-- Grid Row 3 -->
+  <rect x="322" y="322" width="216" height="82" rx="10" fill="#10203b" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.2" />
+  <text x="334" y="342" class="font-sans card-title">rag-engine/</text>
+  <text x="334" y="358" class="font-sans card-sub">Vertex AI RAG Engine API</text>
+  <text x="334" y="376" class="font-sans card-body">• Corpus ingestion &amp; chunking</text>
+  <text x="334" y="392" class="font-sans card-body">• Vector indexing &amp; hybrid retrieval</text>
+
+  <rect x="552" y="322" width="218" height="82" rx="10" fill="#10203b" stroke="#2563eb" stroke-opacity="0.7" stroke-width="1.2" />
+  <text x="564" y="342" class="font-sans card-title">orchestration/ &amp; agents/</text>
+  <text x="564" y="358" class="font-sans card-sub">ADK &amp; Vertex Agent Engine</text>
+  <text x="564" y="376" class="font-sans card-body">• Multi-agent ADK workflows</text>
+  <text x="564" y="392" class="font-sans card-body">• LangChain, LlamaIndex, LangGraph</text>
+
+  <!-- Specialist Modalities Strip -->
+  <rect x="322" y="418" width="216" height="64" rx="10" fill="#10203b" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="1.2" />
+  <text x="334" y="439" class="font-sans card-title">vision/ Media Gen</text>
+  <text x="334" y="456" class="font-sans card-sub">Imagen &amp; Veo Pipelines</text>
+  <text x="334" y="472" class="font-sans card-body">Photorealistic image &amp; video synthesis</text>
+
+  <rect x="552" y="418" width="218" height="64" rx="10" fill="#10203b" stroke="#60a5fa" stroke-opacity="0.5" stroke-width="1.2" />
+  <text x="564" y="439" class="font-sans card-title">audio/ Speech Systems</text>
+  <text x="564" y="456" class="font-sans card-sub">Chirp STT / TTS Workflows</text>
+  <text x="564" y="472" class="font-sans card-body">Multilingual ASR, diarization &amp; voice</text>
+
+  <!-- COLUMN 3: Grounding, Use Cases & Enterprise Controls (x=808..1076) -->
+  <rect x="808" y="98" width="268" height="398" rx="14" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="824" y="120" class="font-sans col-label">3. Grounding, Apps &amp; Security</text>
+
+  <!-- rag-grounding/ & search/ -->
+  <rect x="822" y="134" width="240" height="108" rx="10" fill="#10203b" stroke="#60a5fa" stroke-opacity="0.7" stroke-width="1.2" />
+  <text x="836" y="156" class="font-sans card-title">rag-grounding/ &amp; search/</text>
+  <text x="836" y="173" class="font-sans card-sub">Verification &amp; Discovery</text>
+  <text x="836" y="193" class="font-sans card-body">• Grounding with Google Search</text>
+  <text x="836" y="210" class="font-sans card-body">• Vertex AI Search enterprise corpora</text>
+  <text x="836" y="227" class="font-sans card-body">• Inline citations &amp; support scores</text>
+
+  <!-- use-cases/ -->
+  <rect x="822" y="256" width="240" height="104" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="836" y="278" class="font-sans card-title">use-cases/ Blueprints</text>
+  <text x="836" y="295" class="font-sans card-sub">Production Reference Apps</text>
+  <text x="836" y="315" class="font-sans card-body">• Codebase &amp; PR static analysis</text>
+  <text x="836" y="332" class="font-sans card-body">• Invoice &amp; contract doc extraction</text>
+  <text x="836" y="349" class="font-sans card-body">• Automated customer operations</text>
+
+  <!-- Enterprise GCP Controls -->
+  <rect x="822" y="374" width="240" height="108" rx="10" fill="url(#accent-grad)" stroke="#2563eb" stroke-width="1.4" />
+  <text x="836" y="396" class="font-sans card-title">Enterprise GCP Perimeter</text>
+  <text x="836" y="413" class="font-sans card-sub">Governance &amp; Compliance</text>
+  <text x="836" y="433" class="font-sans card-body">• VPC Service Controls egress lock</text>
+  <text x="836" y="450" class="font-sans card-body">• Regional data residency &amp; CMEK</text>
+  <text x="836" y="467" class="font-sans card-body">• Cloud Audit Logs &amp; Model Armor</text>
+
+  <!-- Cross-Column Connector Arrows -->
+  <path d="M 270 305 L 318 305" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <path d="M 270 431 L 318 448" fill="none" stroke="#a5b4fc" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-indigo)" />
+  <path d="M 770 185 L 818 185" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <path d="M 770 362 L 818 308" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <path d="M 942 242 L 942 253" fill="none" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrow-indigo)" />
+  <path d="M 942 360 L 942 371" fill="none" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <!-- Bottom Lifecycle Pipeline Bar -->
+  <rect x="24" y="510" width="1052" height="50" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <rect x="38" y="522" width="118" height="26" rx="6" fill="#2563eb" fill-opacity="0.28" stroke="#60a5fa" stroke-width="1" />
+  <text x="97" y="539" text-anchor="middle" class="font-sans badge-text">ADC + IAM Auth</text>
+
+  <line x1="162" y1="535" x2="188" y2="535" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <rect x="194" y="522" width="144" height="26" rx="6" fill="#0c1930" stroke="#1e3a5f" stroke-width="1" />
+  <text x="266" y="539" text-anchor="middle" class="font-sans flow-text">google-genai Client</text>
+
+  <line x1="344" y1="535" x2="370" y2="535" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <rect x="376" y="522" width="166" height="26" rx="6" fill="#0c1930" stroke="#1e3a5f" stroke-width="1" />
+  <text x="459" y="539" text-anchor="middle" class="font-sans flow-text">Context Cache / RAG</text>
+
+  <line x1="548" y1="535" x2="574" y2="535" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <rect x="580" y="522" width="168" height="26" rx="6" fill="#0c1930" stroke="#1e3a5f" stroke-width="1" />
+  <text x="664" y="539" text-anchor="middle" class="font-sans flow-text">Gemini / ADK Agent</text>
+
+  <line x1="754" y1="535" x2="780" y2="535" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <rect x="786" y="522" width="148" height="26" rx="6" fill="#0c1930" stroke="#1e3a5f" stroke-width="1" />
+  <text x="860" y="539" text-anchor="middle" class="font-sans flow-text">Grounded Citations</text>
+
+  <line x1="940" y1="535" x2="966" y2="535" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrow-blue)" />
+
+  <rect x="972" y="522" width="90" height="26" rx="6" fill="#2563eb" fill-opacity="0.28" stroke="#60a5fa" stroke-width="1" />
+  <text x="1017" y="539" text-anchor="middle" class="font-sans badge-text">VPC + Logs</text>
+</svg>

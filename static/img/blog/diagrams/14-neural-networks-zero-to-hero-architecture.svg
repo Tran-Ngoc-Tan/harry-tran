@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="100%" height="100%" role="img" aria-label="Architecture Diagram for Neural Networks: Zero to Hero">
+  <defs>
+    <style>
+      .title { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 18px; font-weight: 700; fill: #f8fafc; letter-spacing: 0.4px; }
+      .subtitle { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 11.5px; font-weight: 400; fill: #94a3b8; }
+      .section-label { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 700; fill: #60a5fa; letter-spacing: 0.9px; text-transform: uppercase; }
+      .card-title { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 13px; font-weight: 700; fill: #f8fafc; }
+      .card-text { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 10.8px; font-weight: 400; fill: #cbd5e1; }
+      .badge-text { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 9.8px; font-weight: 700; fill: #f8fafc; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.2px; fill: #a5b4fc; }
+      .arrow-label { font-family: Inter, "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; font-size: 9.8px; font-weight: 600; fill: #93c5fd; }
+    </style>
+
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091326" />
+      <stop offset="100%" stop-color="#060d1b" />
+    </linearGradient>
+
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#60a5fa" />
+    </marker>
+
+    <marker id="arrowIndigo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#a5b4fc" />
+    </marker>
+  </defs>
+
+  <!-- Main Canvas -->
+  <rect x="2" y="2" width="1096" height="576" rx="16" fill="url(#bgGrad)" stroke="#1e3a5f" stroke-width="2" />
+
+  <!-- Subtle Grid Dots -->
+  <g opacity="0.12" fill="#60a5fa">
+    <circle cx="40" cy="80" r="1" /><circle cx="140" cy="80" r="1" /><circle cx="240" cy="80" r="1" /><circle cx="340" cy="80" r="1" />
+    <circle cx="440" cy="80" r="1" /><circle cx="540" cy="80" r="1" /><circle cx="640" cy="80" r="1" /><circle cx="740" cy="80" r="1" />
+    <circle cx="840" cy="80" r="1" /><circle cx="940" cy="80" r="1" /><circle cx="1040" cy="80" r="1" />
+  </g>
+
+  <!-- Header Bar -->
+  <rect x="24" y="18" width="1052" height="56" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <rect x="24" y="18" width="6" height="56" rx="3" fill="#2563eb" />
+  <text x="44" y="41" class="title">NEURAL NETWORKS: ZERO TO HERO — BOTTOM-UP ARCHITECTURE</text>
+  <text x="44" y="60" class="subtitle">github.com/karpathy/nn-zero-to-hero  |  Level 4: First Principles — Scalar Autograd, Makemore MLP/WaveNet, GPT &amp; Byte-Level BPE</text>
+  <rect x="926" y="31" width="134" height="30" rx="15" fill="#10203b" stroke="#2563eb" stroke-width="1.2" />
+  <text x="993" y="50" text-anchor="middle" class="badge-text">FIRST PRINCIPLES</text>
+
+  <!-- Column 1: Micrograd -->
+  <rect x="24" y="92" width="316" height="464" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="40" y="114" class="section-label">1. SCALAR AUTOGRAD (MICROGRAD)</text>
+
+  <!-- Micrograd Card 1: Value Node -->
+  <rect x="38" y="128" width="288" height="122" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="48" y="137" width="62" height="18" rx="4" fill="#2563eb" />
+  <text x="79" y="150" text-anchor="middle" class="badge-text">VALUE</text>
+  <text x="120" y="150" class="card-title">Scalar Expression Graph</text>
+  <text x="48" y="172" class="card-text">• Wraps scalar float + tracks lineage DAG</text>
+  <text x="48" y="190" class="mono">data, grad, _prev, _op, _backward</text>
+  <text x="48" y="210" class="card-text">• Overloads +, *, **, tanh, exp, relu</text>
+  <text x="48" y="228" class="card-text">• Accumulates gradients (+=) for fan-out</text>
+
+  <line x1="182" y1="250" x2="182" y2="270" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+  <!-- Micrograd Card 2: Backprop DAG -->
+  <rect x="38" y="273" width="288" height="122" rx="8" fill="#10203b" stroke="#60a5fa" stroke-width="1.1" />
+  <rect x="48" y="282" width="70" height="18" rx="4" fill="#1d4ed8" />
+  <text x="83" y="295" text-anchor="middle" class="badge-text">AUTODIFF</text>
+  <text x="128" y="295" class="card-title">Reverse-Mode Backprop</text>
+  <!-- Mini DAG flow inside card -->
+  <rect x="48" y="310" width="76" height="22" rx="5" fill="#0c1930" stroke="#60a5fa" stroke-width="1" />
+  <text x="86" y="325" text-anchor="middle" class="mono">Topo Sort</text>
+  <line x1="124" y1="321" x2="140" y2="321" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+  <rect x="143" y="310" width="84" height="22" rx="5" fill="#0c1930" stroke="#60a5fa" stroke-width="1" />
+  <text x="185" y="325" text-anchor="middle" class="mono">grad = 1.0</text>
+  <line x1="227" y1="321" x2="243" y2="321" stroke="#a5b4fc" stroke-width="1.4" marker-end="url(#arrowIndigo)" />
+  <rect x="246" y="310" width="70" height="22" rx="5" fill="#0c1930" stroke="#a5b4fc" stroke-width="1" />
+  <text x="281" y="325" text-anchor="middle" class="mono">Chain Rule</text>
+  <text x="48" y="355" class="card-text">• Post-order DFS builds topological list</text>
+  <text x="48" y="373" class="card-text">• Iterates reversed(topo): v._backward()</text>
+
+  <line x1="182" y1="395" x2="182" y2="415" stroke="#60a5fa" stroke-width="1.6" marker-end="url(#arrowBlue)" />
+
+  <!-- Micrograd Card 3: Neural Net API -->
+  <rect x="38" y="418" width="288" height="122" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="48" y="427" width="68" height="18" rx="4" fill="#2563eb" />
+  <text x="82" y="440" text-anchor="middle" class="badge-text">NN API</text>
+  <text x="126" y="440" class="card-title">PyTorch-Like Modules</text>
+  <text x="48" y="462" class="mono">Module -&gt; Neuron -&gt; Layer -&gt; MLP</text>
+  <text x="48" y="482" class="card-text">• zero_grad() -&gt; forward -&gt; backward()</text>
+  <text x="48" y="500" class="card-text">• Gradient descent: p.data -= lr * p.grad</text>
+  <text x="48" y="518" class="card-text">• Verifies exact parity with PyTorch autograd</text>
+
+  <!-- Connector Col 1 -> Col 2 -->
+  <path d="M 340 479 L 355 479 L 355 170 L 368 170" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+
+  <!-- Column 2: Makemore Series -->
+  <rect x="370" y="92" width="356" height="464" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="386" y="114" class="section-label">2. LANGUAGE MODELING (MAKEMORE 1–5)</text>
+
+  <!-- Part 1 -->
+  <rect x="384" y="128" width="328" height="72" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="394" y="136" width="54" height="18" rx="4" fill="#2563eb" />
+  <text x="421" y="149" text-anchor="middle" class="badge-text">PART 1</text>
+  <text x="458" y="149" class="card-title">Bigrams &amp; Counting -&gt; Linear Net</text>
+  <text x="394" y="170" class="card-text">• 27x27 char bigram counts + add-k smoothing</text>
+  <text x="394" y="187" class="card-text">• Bridges probability lookup to 1-layer NLL loss</text>
+
+  <line x1="548" y1="200" x2="548" y2="212" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+
+  <!-- Part 2 -->
+  <rect x="384" y="214" width="328" height="72" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="394" y="222" width="54" height="18" rx="4" fill="#2563eb" />
+  <text x="421" y="235" text-anchor="middle" class="badge-text">PART 2</text>
+  <text x="458" y="235" class="card-title">Bengio MLP &amp; Embeddings (C)</text>
+  <text x="394" y="256" class="card-text">• Embedding table C[X] + tanh hidden + softmax</text>
+  <text x="394" y="273" class="card-text">• Minibatch SGD, LR finder &amp; train/dev/test splits</text>
+
+  <line x1="548" y1="286" x2="548" y2="298" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+
+  <!-- Part 3 -->
+  <rect x="384" y="300" width="328" height="74" rx="8" fill="#10203b" stroke="#60a5fa" stroke-width="1.1" />
+  <rect x="394" y="308" width="54" height="18" rx="4" fill="#1d4ed8" />
+  <text x="421" y="321" text-anchor="middle" class="badge-text">PART 3</text>
+  <text x="458" y="321" class="card-title">Activations, Gradients &amp; BatchNorm</text>
+  <text x="394" y="342" class="card-text">• Fixes dead tanh neurons via Kaiming gain scaling</text>
+  <text x="394" y="359" class="card-text">• BatchNorm1d: running mean/var + gamma/beta</text>
+
+  <line x1="548" y1="374" x2="548" y2="386" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+
+  <!-- Part 4 -->
+  <rect x="384" y="388" width="328" height="72" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1" />
+  <rect x="394" y="396" width="54" height="18" rx="4" fill="#2563eb" />
+  <text x="421" y="409" text-anchor="middle" class="badge-text">PART 4</text>
+  <text x="458" y="409" class="card-title">Backprop Ninja (Manual Grads)</text>
+  <text x="394" y="430" class="card-text">• Analytical dlogits, dC, dbngain, dW1 by hand</text>
+  <text x="394" y="447" class="card-text">• Bypass loss.backward() via tensor calculus</text>
+
+  <line x1="548" y1="460" x2="548" y2="472" stroke="#60a5fa" stroke-width="1.4" marker-end="url(#arrowBlue)" />
+
+  <!-- Part 5 -->
+  <rect x="384" y="474" width="328" height="68" rx="8" fill="#10203b" stroke="#a5b4fc" stroke-width="1.1" />
+  <rect x="394" y="482" width="54" height="18" rx="4" fill="#4f46e5" />
+  <text x="421" y="495" text-anchor="middle" class="badge-text">PART 5</text>
+  <text x="458" y="495" class="card-title">WaveNet (Dilated Causal CNN)</text>
+  <text x="394" y="516" class="card-text">• Sequential container + FlattenConsecutive(2)</text>
+  <text x="394" y="533" class="card-text">• Hierarchical binary tree fuses 8-char context</text>
+
+  <!-- Connector Col 2 -> Col 3 -->
+  <path d="M 726 508 L 741 508 L 741 215 L 754 215" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrowBlue)" />
+
+  <!-- Column 3: GPT & MinBPE -->
+  <rect x="756" y="92" width="320" height="464" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="772" y="114" class="section-label">3. TRANSFORMER &amp; TOKENIZER</text>
+
+  <!-- GPT Card -->
+  <rect x="770" y="128" width="292" height="232" rx="8" fill="#10203b" stroke="#60a5fa" stroke-width="1.2" />
+  <rect x="780" y="137" width="46" height="18" rx="4" fill="#2563eb" />
+  <text x="803" y="150" text-anchor="middle" class="badge-text">GPT</text>
+  <text x="836" y="150" class="card-title">Decoder-Only Transformer</text>
+
+  <text x="780" y="172" class="mono">x = tok_emb(idx) + pos_emb(0..T)</text>
+
+  <!-- Attention Box -->
+  <rect x="780" y="182" width="272" height="72" rx="6" fill="#0c1930" stroke="#2563eb" stroke-width="1" />
+  <text x="790" y="199" class="card-title" style="font-size: 11.5px;">Causal Multi-Head Self-Attention</text>
+  <text x="790" y="216" class="mono">wei = Q @ K.T * (d_k ** -0.5)</text>
+  <text x="790" y="232" class="mono">masked_fill(tril == 0, -inf) -&gt; @ V</text>
+  <text x="790" y="247" class="card-text">• Parallel heads + linear projection + dropout</text>
+
+  <text x="780" y="274" class="card-text">• Pre-LayerNorm + Residual Skip Connections</text>
+  <text x="780" y="292" class="card-text">• Position-wise FeedForward (4 * n_embd, ReLU)</text>
+  <text x="780" y="310" class="card-text">• LM Head -&gt; logits(B,T,V) + Cross-Entropy</text>
+  <text x="780" y="328" class="card-text">• Autoregressive generate() on Shakespeare</text>
+  <text x="780" y="346" class="mono">idx = cat(idx, multinomial(probs))</text>
+
+  <!-- Arrow between Tokenizer & GPT -->
+  <line x1="916" y1="384" x2="916" y2="362" stroke="#a5b4fc" stroke-width="1.6" marker-end="url(#arrowIndigo)" />
+  <text x="926" y="376" class="arrow-label">token IDs</text>
+
+  <!-- MinBPE Card -->
+  <rect x="770" y="386" width="292" height="156" rx="8" fill="#10203b" stroke="#a5b4fc" stroke-width="1.2" />
+  <rect x="780" y="395" width="66" height="18" rx="4" fill="#4f46e5" />
+  <text x="813" y="408" text-anchor="middle" class="badge-text">MINBPE</text>
+  <text x="856" y="408" class="card-title">Byte-Level BPE Tokenizer</text>
+  <text x="780" y="430" class="card-text">• UTF-8 byte encoding (base vocab 0..255)</text>
+  <text x="780" y="448" class="card-text">• GPT-2/4 regex pre-tokenization splits</text>
+  <text x="780" y="466" class="card-text">• Iterative max-freq pair merge -&gt; vocab IDs</text>
+  <text x="780" y="484" class="mono">&lt;|endoftext|&gt; special token handling</text>
+  <text x="780" y="504" class="card-text">• Explains LLM spelling, math &amp; trailing-</text>
+  <text x="780" y="520" class="card-text">  space quirks + SolidGoldMagikarp glitch</text>
+</svg>

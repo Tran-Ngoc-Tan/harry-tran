@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" role="img" aria-labelledby="title desc">
+  <title id="title">OpenAI Cookbook Architecture Diagram</title>
+  <desc id="desc">Architectural blueprint of the OpenAI Cookbook repository showing inputs, the stateful Responses API, the Agents API and SDK with AWS Lambda MicroVM sandboxes, evaluation pipelines including Macro Evals, and RAG/Batch workflows.</desc>
+  <defs>
+    <style>
+      .font { font-family: 'Inter', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+      .title { font-size: 18px; font-weight: 700; fill: #f8fafc; letter-spacing: 0.3px; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #a5b4fc; }
+      .badge-text { font-size: 11px; font-weight: 700; fill: #60a5fa; letter-spacing: 0.8px; }
+      .card-title { font-size: 14px; font-weight: 700; fill: #f8fafc; }
+      .card-path { font-size: 11px; font-weight: 600; fill: #60a5fa; }
+      .card-sub { font-size: 11.5px; font-weight: 400; fill: #cbd5e1; }
+      .box-title { font-size: 12px; font-weight: 700; fill: #f8fafc; }
+      .box-item { font-size: 11px; font-weight: 400; fill: #cbd5e1; }
+      .box-accent { font-size: 11px; font-weight: 600; fill: #a5b4fc; }
+      .fly-label { font-size: 12px; font-weight: 700; fill: #60a5fa; }
+      .fly-text { font-size: 11.5px; font-weight: 500; fill: #f8fafc; }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc" />
+    </marker>
+  </defs>
+
+  <!-- Outer Dark Midnight Navy Canvas -->
+  <rect x="2" y="2" width="1096" height="576" rx="16" fill="#091326" stroke="#1e3a5f" stroke-width="2" />
+
+  <!-- Header -->
+  <text x="36" y="42" class="font title">OPENAI COOKBOOK (github.com/openai/openai-cookbook) — SYSTEM ARCHITECTURE</text>
+  <text x="36" y="64" class="font subtitle">Production Patterns Across Stateful Responses, Sandboxed Multi-Agent Systems, Trace Evals &amp; Grounded Retrieval</text>
+
+  <!-- Level Badge -->
+  <rect x="884" y="24" width="180" height="32" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.5" />
+  <text x="974" y="44" text-anchor="middle" class="font badge-text">LEVEL 1 · FOUNDATIONS</text>
+
+  <!-- Divider Line -->
+  <line x1="36" y1="80" x2="1064" y2="80" stroke="#1e3a5f" stroke-width="1" />
+
+  <!-- LEFT COLUMN: Inputs & Primitives -->
+  <rect x="36" y="96" width="212" height="404" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="52" y="122" class="font card-title">Inputs &amp; Primitives</text>
+  <text x="52" y="138" class="font card-sub">Client, Tools &amp; Schemas</text>
+
+  <!-- Input Box 1 -->
+  <rect x="52" y="152" width="180" height="70" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="64" y="174" class="font box-title">Multi-Turn Client</text>
+  <text x="64" y="193" class="font box-item">• App / Webhook / CLI</text>
+  <text x="64" y="210" class="font box-item">• Session &amp; Thread State</text>
+
+  <!-- Input Box 2 -->
+  <rect x="52" y="234" width="180" height="72" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="64" y="256" class="font box-title">Built-In &amp; Custom Tools</text>
+  <text x="64" y="275" class="font box-item">• Web &amp; File Search</text>
+  <text x="64" y="292" class="font box-item">• Code Interpreter / SQL</text>
+
+  <!-- Input Box 3 -->
+  <rect x="52" y="318" width="180" height="72" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="64" y="340" class="font box-title">Schemas &amp; Corpora</text>
+  <text x="64" y="359" class="font box-item">• Strict JSON / Pydantic</text>
+  <text x="64" y="376" class="font box-item">• Vector + BM25 Indexes</text>
+
+  <!-- Input Box 4 -->
+  <rect x="52" y="402" width="180" height="82" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="64" y="424" class="font box-title">Execution Telemetry</text>
+  <text x="64" y="443" class="font box-item">• Stored Response Logs</text>
+  <text x="64" y="460" class="font box-item">• Multi-Agent Traces</text>
+  <text x="64" y="476" class="font box-accent">• Dual Auth Keys (IAM)</text>
+
+  <!-- CENTER TOP: Pillar 1 - Responses API -->
+  <rect x="286" y="96" width="474" height="192" rx="12" fill="#0c1930" stroke="#2563eb" stroke-width="1.8" />
+  <text x="304" y="122" class="font card-title">1. Responses API</text>
+  <text x="438" y="122" class="font card-path">/examples/responses_api/</text>
+  <text x="304" y="140" class="font card-sub">Unified stateful successor pattern for multi-turn, multi-tool &amp; reasoning workflows</text>
+
+  <!-- Responses Sub-Card A -->
+  <rect x="302" y="154" width="142" height="118" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="314" y="176" class="font box-title">Server-Side State</text>
+  <text x="314" y="196" class="font box-item">• responses.create()</text>
+  <text x="314" y="214" class="font box-item">• responses.retrieve()</text>
+  <text x="314" y="232" class="font box-accent">• previous_response_id</text>
+  <text x="314" y="250" class="font box-item">• background=True</text>
+
+  <!-- Responses Sub-Card B -->
+  <rect x="452" y="154" width="142" height="118" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="464" y="176" class="font box-title">Native Tool Loop</text>
+  <text x="464" y="196" class="font box-item">• Web Search</text>
+  <text x="464" y="214" class="font box-item">• File Search (RAG)</text>
+  <text x="464" y="232" class="font box-item">• Code Interpreter</text>
+  <text x="464" y="250" class="font box-accent">• Custom Tool Calls</text>
+
+  <!-- Responses Sub-Card C -->
+  <rect x="602" y="154" width="142" height="118" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="614" y="176" class="font box-title">Reasoning &amp; JSON</text>
+  <text x="614" y="196" class="font box-item">• reasoning_items</text>
+  <text x="614" y="214" class="font box-item">• Reasoning Summaries</text>
+  <text x="614" y="232" class="font box-accent">• Strict JSON (strict:true)</text>
+  <text x="614" y="250" class="font box-item">• Pydantic .parse()</text>
+
+  <!-- CENTER BOTTOM: Pillar 2 - Agents API & Agents SDK -->
+  <rect x="286" y="310" width="474" height="190" rx="12" fill="#0c1930" stroke="#2563eb" stroke-width="1.8" />
+  <text x="304" y="336" class="font card-title">2. Agents API &amp; Agents SDK</text>
+  <text x="514" y="336" class="font card-path">/agents_api/ &amp; /agents_sdk/</text>
+  <text x="304" y="354" class="font card-sub">Production specialist blueprints, human-in-the-loop approvals &amp; isolated sandboxes</text>
+
+  <!-- Agents Sub-Card Left: Production Blueprints -->
+  <rect x="302" y="368" width="214" height="116" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="314" y="389" class="font box-title">Production Blueprints</text>
+  <text x="314" y="408" class="font box-item">• SRE Bot (Alert + Approval)</text>
+  <text x="314" y="426" class="font box-item">• Data Analyst (Read-Only SQL)</text>
+  <text x="314" y="444" class="font box-item">• GitHub Issue Investigator</text>
+  <text x="314" y="462" class="font box-item">• Document Reviewer (Policy)</text>
+
+  <!-- Agents Sub-Card Right: Runtime & Sandboxes -->
+  <rect x="528" y="368" width="216" height="116" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="540" y="389" class="font box-title">SDK &amp; Remote Sandboxes</text>
+  <text x="540" y="408" class="font box-accent">• client.beta.agents &amp; stream()</text>
+  <text x="540" y="426" class="font box-item">• Handoffs, Guardrails, Memory</text>
+  <text x="540" y="444" class="font box-item">• AWS Lambda MicroVMs</text>
+  <text x="540" y="462" class="font box-item">• Databricks &amp; --suspend-resume</text>
+
+  <!-- RIGHT TOP: Pillar 3 - Evaluations & Macro Evals -->
+  <rect x="798" y="96" width="266" height="232" rx="12" fill="#0c1930" stroke="#60a5fa" stroke-width="1.6" />
+  <text x="814" y="122" class="font card-title">3. Evals &amp; Macro Evals</text>
+  <text x="814" y="139" class="font card-path">/examples/evaluation/ &amp; partners/</text>
+
+  <rect x="814" y="152" width="234" height="46" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="826" y="172" class="font box-title">Foundational Evals</text>
+  <text x="826" y="189" class="font box-item">Code validators + LLM rubrics</text>
+
+  <rect x="814" y="206" width="234" height="48" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="826" y="226" class="font box-title">Tool &amp; Response Evals</text>
+  <text x="826" y="243" class="font box-item">Replay stored Responses API logs</text>
+
+  <rect x="814" y="262" width="234" height="52" rx="8" fill="#10203b" stroke="#2563eb" stroke-width="1.3" />
+  <text x="826" y="282" class="font box-title">Macro Evals (Agentic Traces)</text>
+  <text x="826" y="299" class="font box-accent">Cluster late handoffs, loops, misses</text>
+
+  <!-- RIGHT BOTTOM: Pillar 4 - RAG, Batch & Fine-Tuning -->
+  <rect x="798" y="344" width="266" height="156" rx="12" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="814" y="370" class="font card-title">4. Grounding &amp; Scale</text>
+  <text x="814" y="387" class="font card-path">Embeddings, RAG &amp; Fine-Tuning</text>
+
+  <rect x="814" y="398" width="234" height="42" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="826" y="416" class="font box-title">Hybrid Search Pipelines</text>
+  <text x="826" y="432" class="font box-item">Dense vectors + BM25 (Redis/Weaviate)</text>
+
+  <rect x="814" y="446" width="234" height="42" rx="8" fill="#10203b" stroke="#1e3a5f" stroke-width="1.2" />
+  <text x="826" y="464" class="font box-title">Batch API &amp; Fine-Tuning</text>
+  <text x="826" y="480" class="font box-item">Async batch jobs + domain SFT/DPO</text>
+
+  <!-- BOTTOM FLYWHEEL BAR -->
+  <rect x="36" y="516" width="1028" height="44" rx="10" fill="#0c1930" stroke="#1e3a5f" stroke-width="1.5" />
+  <text x="54" y="542" class="font fly-label">CLOSED-LOOP FLYWHEEL:</text>
+  <text x="234" y="542" class="font fly-text">1. Production Traces &amp; Response Logs</text>
+  <text x="480" y="542" class="font fly-label">→</text>
+  <text x="502" y="542" class="font fly-text">2. Macro Eval Clustering</text>
+  <text x="668" y="542" class="font fly-label">→</text>
+  <text x="690" y="542" class="font fly-text">3. Automated Regression Suite</text>
+  <text x="888" y="542" class="font fly-label">→</text>
+  <text x="910" y="542" class="font fly-text">4. Prompt &amp; Tool Fix</text>
+
+  <!-- ARROWS -->
+  <!-- Inputs -> Responses API -->
+  <line x1="248" y1="192" x2="282" y2="192" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+  <!-- Inputs -> Agents API -->
+  <line x1="248" y1="395" x2="282" y2="395" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+  <!-- Responses API <-> Agents API (vertical bridge) -->
+  <line x1="523" y1="288" x2="523" y2="306" stroke="#a5b4fc" stroke-width="1.8" marker-start="url(#arrow-indigo)" marker-end="url(#arrow-indigo)" />
+  <!-- Responses API -> Evals -->
+  <line x1="760" y1="192" x2="794" y2="192" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+  <!-- Agents API -> Macro Evals (routed cleanly at y=288/340 diagonal or orthogonal) -->
+  <path d="M 760 365 L 779 365 L 779 288 L 794 288" fill="none" stroke="#60a5fa" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+  <!-- Agents API / Responses -> Grounding & Scale -->
+  <line x1="760" y1="426" x2="794" y2="426" stroke="#a5b4fc" stroke-width="1.8" marker-start="url(#arrow-indigo)" marker-end="url(#arrow-indigo)" />
+  <!-- Evals -> Flywheel (routed cleanly outside right border) -->
+  <path d="M 1064 288 L 1078 288 L 1078 538 L 1068 538" fill="none" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-blue)" />
+</svg>

@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="100%" height="100%" role="img" aria-label="Architecture diagram for Anthropic Courses curriculum">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#091326"/>
+      <stop offset="100%" stop-color="#0c1930"/>
+    </linearGradient>
+    <linearGradient id="card-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10203b"/>
+      <stop offset="100%" stop-color="#0c1930"/>
+    </linearGradient>
+    <linearGradient id="accent-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </linearGradient>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a5b4fc"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: Inter, 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    .title { fill: #f8fafc; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { fill: #94a3b8; font-size: 13px; font-weight: 400; }
+    .badge-text { fill: #60a5fa; font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; }
+    .level-text { fill: #cbd5e1; font-size: 11.5px; font-weight: 600; }
+    .card-title { fill: #f8fafc; font-size: 14px; font-weight: 700; }
+    .card-title-sm { fill: #f8fafc; font-size: 12px; font-weight: 700; }
+    .bullet { fill: #cbd5e1; font-size: 11.5px; font-weight: 400; }
+    .sub-title { fill: #a5b4fc; font-size: 11.5px; font-weight: 700; }
+    .sub-bullet { fill: #cbd5e1; font-size: 10.5px; font-weight: 400; }
+    .footer-label { fill: #60a5fa; font-size: 11.5px; font-weight: 700; }
+    .footer-text { fill: #f8fafc; font-size: 11.5px; font-weight: 500; }
+  </style>
+
+  <!-- Outer Canvas -->
+  <rect x="2" y="2" width="1096" height="576" rx="18" fill="url(#bg-grad)" stroke="#1e3a5f" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="40" y="46" class="title">Anthropic Courses (github.com/anthropics/courses)</text>
+  <text x="40" y="68" class="subtitle">Self-Paced 5-Course Curriculum: Raw Python SDK Calls &#8594; Evaluated, Tool-Using Claude Systems</text>
+
+  <rect x="826" y="26" width="234" height="32" rx="16" fill="#10203b" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="943" y="46" text-anchor="middle" class="level-text">Level 1: Prompting &amp; Foundations</text>
+
+  <line x1="40" y1="84" x2="1060" y2="84" stroke="#1e3a5f" stroke-width="1"/>
+
+  <!-- ROW 1: MODULES 01, 02, 03 -->
+  <!-- Card 1: anthropic_api_fundamentals -->
+  <rect x="40" y="102" width="314" height="156" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="40" y="102" width="314" height="4" rx="2" fill="url(#accent-grad)"/>
+  <text x="58" y="126" class="badge-text">COURSE 01 &#8226; SDK &amp; PROTOCOL</text>
+  <text x="58" y="148" class="card-title">anthropic_api_fundamentals</text>
+  <text x="58" y="174" class="bullet">&#8226; anthropic SDK &amp; ANTHROPIC_API_KEY</text>
+  <text x="58" y="194" class="bullet">&#8226; messages.create &amp; Haiku/Sonnet/Opus</text>
+  <text x="58" y="214" class="bullet">&#8226; temperature, top_p, top_k, max_tokens</text>
+  <text x="58" y="234" class="bullet">&#8226; messages.stream &amp; base64 Vision blocks</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="354" y1="180" x2="386" y2="180" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Card 2: prompt_engineering_interactive_tutorial -->
+  <rect x="392" y="102" width="316" height="156" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="392" y="102" width="316" height="4" rx="2" fill="url(#accent-grad)"/>
+  <text x="410" y="126" class="badge-text">COURSE 02 &#8226; CORE PROMPTING</text>
+  <text x="410" y="148" class="card-title-sm">prompt_engineering_interactive_tutorial</text>
+  <text x="410" y="174" class="bullet">&#8226; 9-chapter foundational curriculum</text>
+  <text x="410" y="194" class="bullet">&#8226; Explicit instructions &amp; role framing</text>
+  <text x="410" y="214" class="bullet">&#8226; XML tags for data/rule separation</text>
+  <text x="410" y="234" class="bullet">&#8226; CoT reasoning &amp; prefill formatting</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="708" y1="180" x2="740" y2="180" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Card 3: real_world_prompting -->
+  <rect x="746" y="102" width="314" height="156" rx="12" fill="url(#card-grad)" stroke="#1e3a5f" stroke-width="1.5"/>
+  <rect x="746" y="102" width="314" height="4" rx="2" fill="url(#accent-grad)"/>
+  <text x="764" y="126" class="badge-text">COURSE 03 &#8226; APPLIED PATTERNS</text>
+  <text x="764" y="148" class="card-title">real_world_prompting</text>
+  <text x="764" y="174" class="bullet">&#8226; Complex multi-document synthesis</text>
+  <text x="764" y="194" class="bullet">&#8226; Production classification pipelines</text>
+  <text x="764" y="214" class="bullet">&#8226; Nuanced output &amp; domain constraints</text>
+  <text x="764" y="234" class="bullet">&#8226; Iterative prompt refinement workflows</text>
+
+  <!-- Routing Arrows Row 1 -> Row 2 -->
+  <path d="M 903 258 L 903 276 L 285 276 L 285 292" fill="none" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 903 276 L 815 276 L 815 292" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-indigo)"/>
+  <rect x="442" y="266" width="216" height="20" rx="10" fill="#091326" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="550" y="280" text-anchor="middle" fill="#a5b4fc" font-size="10.5" font-weight="600">Production Hardening &amp; Execution</text>
+
+  <!-- ROW 2: MODULES 04 & 05 -->
+  <!-- Card 4: prompt_evaluations -->
+  <rect x="40" y="298" width="490" height="184" rx="12" fill="url(#card-grad)" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="58" y="324" class="badge-text">COURSE 04 &#8226; EMPIRICAL TESTING &amp; CI GATE</text>
+  <text x="58" y="346" class="card-title">prompt_evaluations</text>
+
+  <!-- Card 4 Sub-box Left -->
+  <rect x="58" y="362" width="220" height="104" rx="8" fill="#091326" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="72" y="382" class="sub-title">Golden Eval Datasets</text>
+  <text x="72" y="402" class="sub-bullet">&#8226; Canonical inputs &amp; ideal outputs</text>
+  <text x="72" y="420" class="sub-bullet">&#8226; Boundary &amp; failure edge cases</text>
+  <text x="72" y="438" class="sub-bullet">&#8226; Prompt &amp; model regression diffs</text>
+  <text x="72" y="456" class="sub-bullet">&#8226; No more "vibes-based" tuning</text>
+
+  <!-- Card 4 Sub-box Right -->
+  <rect x="292" y="362" width="220" height="104" rx="8" fill="#091326" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="306" y="382" class="sub-title">Automated Grading Pipelines</text>
+  <text x="306" y="402" class="sub-bullet">&#8226; Code assertions (regex, JSON)</text>
+  <text x="306" y="420" class="sub-bullet">&#8226; Exact-match &amp; schema checks</text>
+  <text x="306" y="438" class="sub-bullet">&#8226; LLM-as-a-Judge rubric scoring</text>
+  <text x="306" y="456" class="sub-bullet">&#8226; Scale calibration &amp; bias control</text>
+
+  <!-- Bidirectional Arrow 4 <-> 5 -->
+  <line x1="534" y1="390" x2="566" y2="390" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-blue)" marker-start="url(#arrow-blue)"/>
+
+  <!-- Card 5: tool_use -->
+  <rect x="570" y="298" width="490" height="184" rx="12" fill="url(#card-grad)" stroke="#60a5fa" stroke-width="1.8"/>
+  <text x="588" y="324" class="badge-text">COURSE 05 &#8226; DETERMINISTIC FUNCTION CALLING</text>
+  <text x="588" y="346" class="card-title">tool_use</text>
+
+  <!-- Card 5 Sub-box Left -->
+  <rect x="588" y="362" width="220" height="104" rx="8" fill="#091326" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="602" y="382" class="sub-title">Tool Contract &amp; Routing</text>
+  <text x="602" y="402" class="sub-bullet">&#8226; Strict JSON input_schema specs</text>
+  <text x="602" y="420" class="sub-bullet">&#8226; Clear names &amp; usage boundaries</text>
+  <text x="602" y="438" class="sub-bullet">&#8226; Forced tool_choice extraction</text>
+  <text x="602" y="456" class="sub-bullet">&#8226; Explicit non-call guardrails</text>
+
+  <!-- Card 5 Sub-box Right -->
+  <rect x="822" y="362" width="220" height="104" rx="8" fill="#091326" stroke="#1e3a5f" stroke-width="1"/>
+  <text x="836" y="382" class="sub-title">Multi-Turn Execution Loop</text>
+  <text x="836" y="402" class="sub-bullet">&#8226; Detect stop_reason == "tool_use"</text>
+  <text x="836" y="420" class="sub-bullet">&#8226; Run client APIs / DB queries</text>
+  <text x="836" y="438" class="sub-bullet">&#8226; Return tool_result user blocks</text>
+  <text x="836" y="456" class="sub-bullet">&#8226; Propagate is_error safely</text>
+
+  <!-- Footer Pipeline Strip -->
+  <rect x="40" y="504" width="1020" height="52" rx="10" fill="#10203b" stroke="#1e3a5f" stroke-width="1.5"/>
+  <text x="60" y="534" class="footer-label">END-TO-END WORKFLOW:</text>
+  <text x="234" y="534" class="footer-text">1. Configure SDK &amp; Model</text>
+  <text x="412" y="534" fill="#60a5fa" font-size="13" font-weight="700">&#8594;</text>
+  <text x="434" y="534" class="footer-text">2. Structure &amp; Separate Context</text>
+  <text x="646" y="534" fill="#60a5fa" font-size="13" font-weight="700">&#8594;</text>
+  <text x="668" y="534" class="footer-text">3. Gate via Automated Evals</text>
+  <text x="862" y="534" fill="#60a5fa" font-size="13" font-weight="700">&#8594;</text>
+  <text x="884" y="534" class="footer-text">4. Execute Schema Tools</text>
+</svg>
