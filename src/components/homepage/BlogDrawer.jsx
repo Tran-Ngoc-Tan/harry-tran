@@ -25,12 +25,31 @@ import { BLOG_LEVELS, BLOG_POSTS, getBlogPostBySlug } from '../../data/blogPosts
 
 const markdownCache = new Map();
 
+const BLOG_API_FALLBACK_ORIGIN = 'https://tranngoctan.io.vn';
+
+function getBlogApiOrigin() {
+  if (typeof window === 'undefined') {
+    return '';
+  }
+  const host = window.location?.hostname || '';
+  if (host.endsWith('.github.io')) {
+    return BLOG_API_FALLBACK_ORIGIN;
+  }
+  return '';
+}
+
 function resolveAssetUrl(assetPath, baseUrl = '/') {
   if (!assetPath) {
     return '';
   }
   if (/^https?:\/\//i.test(assetPath) || assetPath.startsWith('//')) {
     return assetPath;
+  }
+  if (assetPath.startsWith('/api/')) {
+    const apiOrigin = getBlogApiOrigin();
+    if (apiOrigin) {
+      return `${apiOrigin}${assetPath}`;
+    }
   }
   const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   if (assetPath.startsWith(normalizedBase)) {
