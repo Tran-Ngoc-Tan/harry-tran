@@ -469,7 +469,7 @@ export class BlogGenerationWorkflow extends WorkflowEntrypoint {
         await this.notify(chatId, '🔍 Researching topic deeply with Google Search...');
         const source = await getR2Json(this.env.BLOG_BUCKET, sourceKey);
 
-        const researchPrompt = `You are a Principal AI & Systems Architect preparing a deep technical research dossier for a 3,000–5,000 word engineering blog post.
+        const researchPrompt = `You are a practical tech writer and experienced practitioner preparing a research brief for a clear, engaging, easy-to-read 3,000–5,000 word blog post.
 
 SOURCE MATERIAL:
 Type: ${source.inputType}
@@ -480,13 +480,13 @@ ${source.extractedText}
 
 TASK:
 Run focused Google Search queries (aim for 6 to 12 targeted searches—never excessive) to gather:
-1. Official documentation, primary announcements, GitHub repositories, and technical specs.
-2. Architectural mechanics, internals, APIs, protocols, or implementation patterns.
-3. Concrete quantitative benchmarks, adoption metrics, pricing/latency numbers, or comparison data points suitable for a comparison table AND a quantitative bar chart.
-4. Production trade-offs, failure modes, limitations, and contrasting industry viewpoints (2025–2026 context).
+1. Official docs, real-world stories, and clear plain-English explanations of how this actually works.
+2. Concrete examples, practical use cases, and relatable analogies that make complex ideas easy to grasp.
+3. Real numbers, benchmarks, adoption stats, or pricing/cost comparisons suitable for a simple comparison table AND a clear bar chart.
+4. Honest trade-offs, common mistakes teams make, and real-world limitations (2025–2026 context).
 5. Verified source URLs and titles for every claim.
 
-Output a detailed, well-structured Markdown research dossier with explicit URL citations and a dedicated "Quantitative Benchmarks & Metrics" section.`;
+Output a clear, practical Markdown research brief with explicit URL citations and a dedicated "Quantitative Benchmarks & Metrics" section.`;
 
         const { text, sources } = await callGeminiText({
           apiKey: this.env.GEMINI_API_KEY,
@@ -512,7 +512,7 @@ Output a detailed, well-structured Markdown research dossier with explicit URL c
         const source = await getR2Json(this.env.BLOG_BUCKET, sourceKey);
         const research = await getR2Text(this.env.BLOG_BUCKET, researchInfo.researchKey);
 
-        const blueprintPrompt = `Create a structured JSON blueprint for a comprehensive 3,000–5,000 word technical blog post written in English (matching the engineering depth and analytical style of Harry Tran's AI Engineering guides).
+        const blueprintPrompt = `Create a structured JSON blueprint for a clear, conversational, easy-to-read 3,000–5,000 word blog post written in plain English (like a smart practitioner explaining a topic over coffee—not an academic paper).
 
 SOURCE SUMMARY:
 ${source.extractedText.slice(0, 3500)}
@@ -522,23 +522,23 @@ ${research.slice(0, 14000)}
 
 REQUIREMENTS:
 - "slug": lowercase kebab-case ASCII slug (max 55 chars, no leading numbers).
-- "title": authoritative, engaging engineering title.
-- "subtitle": concise 1-sentence technical summary.
-- "excerpt": 2-sentence card summary for the blog index.
-- "tags": 3 to 4 crisp technical tags (e.g., ["AI Agents", "Architecture", "Benchmarks"]).
+- "title": catchy, natural, plain-English title (avoid stiff corporate/academic buzzwords).
+- "subtitle": friendly 1-sentence hook explaining what the reader will learn.
+- "excerpt": clear, inviting 2-sentence card summary for the blog index.
+- "tags": 3 to 4 crisp tags (e.g., ["AI Agents", "Practical Guide", "Workflows"]).
 - "sourceName": human-readable name of the source topic/article/post.
-- "sourceRepo": clean domain or handle (e.g., "arxiv.org", "github.com/org/repo", "LinkedIn Field Note", or "Technical Analysis").
-- "coverPrompt": detailed visual art-direction prompt for a 16:9 editorial tech cover illustration in deep navy (#081226), cobalt blue (#2563eb), cyan (#38bdf8), and clean geometric architectural lighting—NO text, NO letters, NO watermarks in the image.
-- "architectureDiagramPrompt": clear specification of 4–6 system components, data flows, and labels for an 1100x580 technical architecture SVG diagram.
+- "sourceRepo": clean domain or handle (e.g., "arxiv.org", "github.com/org/repo", "LinkedIn Field Note", or "Tech Field Note").
+- "coverPrompt": detailed visual art-direction prompt for a 16:9 modern editorial tech cover illustration in deep navy (#081226), cobalt blue (#2563eb), cyan (#38bdf8), and clean warm lighting—NO text, NO letters, NO watermarks in the image.
+- "architectureDiagramPrompt": clear specification of 4–6 easy-to-understand components, arrows, and plain-English labels for an 1100x580 diagram.
 - "architectureNodes": 4 concise stage labels (max 22 chars each) as structural summary.
 - "dataChartSpec": a real quantitative comparison chart (4 to 6 bars) built strictly from real numbers found in the research dossier (latency, throughput, cost, accuracy, adoption, context window, etc. — never invent fake statistics; if exact benchmarks aren't applicable, use verified spec/cost/tier numbers from the dossier).
-- "sections": EXACTLY 6 sections covering:
-  1. Executive Overview & Strategic Context
-  2. Core Architecture & First-Principles Mechanics (visualSlot: "diagram")
-  3. Deep Dive: Implementation Internals & Production Patterns
-  4. Quantitative Benchmarks, Economics & Cost Analysis (visualSlot: "chart")
-  5. Failure Modes, Security & Comparative Trade-offs
-  6. Implementation Roadmap & Key Architectural Takeaways
+- "sections": EXACTLY 6 approachable sections covering:
+  1. What's Going On & Why It Matters
+  2. How It Actually Works (Without the Jargon) (visualSlot: "diagram")
+  3. Under the Hood: Real-World Patterns & Examples
+  4. The Numbers: Benchmarks, Costs & What Actually Moves the Needle (visualSlot: "chart")
+  5. Common Pitfalls, Trade-Offs & Honest Limitations
+  6. Practical Playbook & Key Takeaways
   Each section must have targetWords between 520 and 680 (total 3,200–4,500 words, strictly within 3,000–5,000 words).`;
 
         const { text } = await callGeminiText({
@@ -605,28 +605,30 @@ REQUIREMENTS:
               ? rollingSummaries.map((s, idx) => `Section ${idx + 1}: ${s}`).join('\n')
               : 'None yet (this is the opening section).';
 
-          const sectionPrompt = `Write Section ${i + 1} of ${blueprint.sections.length} for the engineering blog post "${blueprint.title}".
+          const sectionPrompt = `Write Section ${i + 1} of ${blueprint.sections.length} for the blog post "${blueprint.title}".
 
 SECTION SPECIFICATION:
 Heading: ## ${i + 1}. ${section.heading}
 Suggested Subheadings (###): ${(section.subheadings || []).join(', ')}
 Key Points to Cover:
 ${(section.keyPoints || []).map((kp) => `- ${kp}`).join('\n')}
-Target Length: ${Math.min(720, Math.max(500, section.targetWords || 600))} words (keep strictly between 500 and 700 words, never exceeding 750 words, so the complete post stays within 3,000–5,000 words) of dense, authoritative technical prose.
+Target Length: ${Math.min(720, Math.max(500, section.targetWords || 600))} words (keep strictly between 500 and 700 words, never exceeding 750 words, so the complete post stays within 3,000–5,000 words).
 
-PREVIOUS SECTIONS COVERED (do NOT repeat these; build seamlessly on them):
+PREVIOUS SECTIONS COVERED (do NOT repeat these; flow naturally from them):
 ${priorContext}
 
-GROUNDED RESEARCH DOSSIER:
+GROUNDED RESEARCH BRIEF:
 ${research.slice(0, 12000)}
 
-WRITING RULES:
+TONE & WRITING STYLE (VERY IMPORTANT):
+- Write in a **casual, conversational, easy-to-understand tone**—like a sharp tech leader explaining something interesting to a smart friend over coffee.
+- Use "you" and "we" naturally, keep paragraphs short (2–4 sentences max), and use plain English with everyday analogies whenever introducing a complex concept.
+- **Avoid stiff academic or buzzword-heavy phrasing**: no words like "pathologies", "operationalizing", "substrate", "continuum", "paradigm shift", "multimodal topologies", or long intimidating sentences.
 - Start directly with: ## ${i + 1}. ${section.heading}
-- Use clear ### subheadings, concrete architectural explanations, real trade-offs, and at least one Markdown comparison table or fenced code/config block where natural.
-- Include at least one \`> **Architectural Takeaway:** ...\` blockquote callout in this section.
-- Cite real URLs inline as Markdown links \`[Source Name](https://...)\` drawn strictly from the research dossier. Never invent URLs.
-- Do NOT insert image markdown tags—those will be injected automatically.
-- Write substantive engineering prose with zero filler or fluff.`;
+- Break things up with friendly ### subheadings, bullet lists, and a simple comparison table or practical example/snippet where helpful.
+- Include one punchy \`> **Key Takeaway:** ...\` blockquote callout in this section.
+- Cite real URLs inline as Markdown links \`[Source Name](https://...)\` drawn strictly from the research brief. Never invent URLs.
+- Do NOT insert image markdown tags—those will be injected automatically.`;
 
           const { text } = await callGeminiText({
             apiKey: this.env.GEMINI_API_KEY,
@@ -674,7 +676,7 @@ WRITING RULES:
             const research = await getR2Text(this.env.BLOG_BUCKET, researchInfo.researchKey);
             const needed = Math.max(350, Math.min(750, 3300 - totalWords + 200));
 
-            const expandPrompt = `Expand the following technical blog section by adding ~${needed} more words of concrete implementation depth (e.g., an extra ### subsection with a practical configuration/code example, edge-case matrix table, or production failure-mode walkthrough) grounded in the research dossier. Keep the exact opening ## heading and preserve all existing accurate content.
+            const expandPrompt = `Expand the following blog section by adding ~${needed} more words in the same casual, conversational, easy-to-understand tone (e.g., a relatable real-world example, a simple "what this looks like in practice" walkthrough, or a quick pros/cons checklist) grounded in the research brief. Avoid academic jargon, keep paragraphs short, keep the exact opening ## heading, and preserve all existing accurate content.
 
 CURRENT SECTION:
 ${existingMd}

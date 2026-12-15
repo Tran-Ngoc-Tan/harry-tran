@@ -123,16 +123,33 @@ function decodeBase64ToBytes(base64) {
   return bytes;
 }
 
-async function postInteraction(apiKey, body) {
-  const response = await fetch(GEMINI_INTERACTIONS_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-      'Api-Revision': API_REVISION,
-    },
-    body: JSON.stringify(body),
-  });
+async function postInteraction(apiKey, body, timeoutMs = 110000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  let response;
+  try {
+    response = await fetch(GEMINI_INTERACTIONS_URL, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+        'Api-Revision': API_REVISION,
+      },
+      body: JSON.stringify(body),
+    });
+  } catch (error) {
+    if (error?.name === 'AbortError' || controller.signal.aborted) {
+      const timeoutErr = new Error(`Gemini API request timed out after ${timeoutMs}ms`);
+      timeoutErr.isTimeout = true;
+      timeoutErr.status = 524;
+      throw timeoutErr;
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
 
   if (!response.ok) {
     const errorText = await response.text().catch(() => '');
@@ -209,13 +226,20 @@ export async function callGeminiText({
 
   let data;
   try {
-    data = await postInteraction(apiKey, body);
+    data = await postInteraction(
+      apiKey,
+      body,
+      body.service_tier === 'flex' ? 55000 : 110000,
+    );
   } catch (error) {
-    // Automatically retry once on standard tier if Flex is congested or unsupported for this call
-    if (body.service_tier === 'flex' && [400, 429, 500, 502, 503, 504].includes(error.status)) {
+    // Automatically retry once on standard tier if Flex times out, is congested, or is unsupported
+    if (
+      body.service_tier === 'flex' &&
+      (error.isTimeout || [400, 429, 500, 502, 503, 504, 524].includes(error.status))
+    ) {
       const fallbackBody = { ...body };
       delete fallbackBody.service_tier;
-      data = await postInteraction(apiKey, fallbackBody);
+      data = await postInteraction(apiKey, fallbackBody, 110000);
     } else {
       throw error;
     }

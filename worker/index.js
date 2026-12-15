@@ -707,6 +707,115 @@ async function handleCallbackQuery(callbackQuery, env, ctx) {
   const messageId = callbackQuery.message?.message_id;
   const siteOrigin = (env.SITE_ORIGIN || 'https://tranngoctan.io.vn').replace(/\/$/, '');
 
+  if (data.startsWith('go:')) {
+    const jobId = data.slice('go:'.length);
+    const updateRes = await env.DB.prepare(
+      "UPDATE jobs SET status = 'queued', updated_at = datetime('now') WHERE id = ? AND status = 'pending_confirmation'",
+    )
+      .bind(jobId)
+      .run();
+
+    if (!updateRes?.meta?.changes) {
+      await answerCallbackQuery(
+        env.TELEGRAM_BOT_TOKEN,
+        callbackQuery.id,
+        'Already started or cancelled.',
+      );
+      return;
+    }
+
+    const job = await env.DB.prepare('SELECT * FROM jobs WHERE id = ? LIMIT 1')
+      .bind(jobId)
+      .first();
+    if (!job) {
+      await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, 'Job not found.');
+      return;
+    }
+
+    const mediaCountRow = await env.DB.prepare(
+      'SELECT COUNT(*) AS cnt FROM job_media WHERE job_id = ?',
+    )
+      .bind(jobId)
+      .first();
+    const mediaCount = Number(mediaCountRow?.cnt) || 0;
+
+    const instance = await env.BLOG_WORKFLOW.create({
+      id: job.id,
+      params: {
+        jobId: job.id,
+        chatId: job.telegram_chat_id,
+        inputType: job.input_type,
+        inputUrl: job.input_url || '',
+        inputText: job.input_text || '',
+        mediaGroupId: null,
+      },
+    });
+
+    await env.DB.prepare('UPDATE jobs SET workflow_instance_id = ? WHERE id = ?')
+      .bind(instance.id, job.id)
+      .run();
+
+    await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, '🚀 Generation started!');
+
+    const sourceSummary =
+      mediaCount > 0
+        ? `${mediaCount} screenshot${mediaCount > 1 ? 's' : ''}`
+        : job.input_url
+          ? `<code>${escapeTelegramHtml(job.input_url)}</code>`
+          : 'your topic notes';
+
+    if (chatId && messageId) {
+      await editMessageText(
+        env.TELEGRAM_BOT_TOKEN,
+        chatId,
+        messageId,
+        `🚀 <b>Started job</b> <code>${escapeTelegramHtml(job.id.slice(0, 8))}</code>\n📥 Source: ${sourceSummary}\n⏳ Researching &amp; drafting a 3,000–5,000 word post with 3 visuals (takes ~2–3 minutes)...`,
+      );
+    }
+    return;
+  }
+
+  if (data.startsWith('cancel:')) {
+    const jobId = data.slice('cancel:'.length);
+    const updateRes = await env.DB.prepare(
+      "UPDATE jobs SET status = 'cancelled', updated_at = datetime('now') WHERE id = ? AND status = 'pending_confirmation'",
+    )
+      .bind(jobId)
+      .run();
+
+    if (!updateRes?.meta?.changes) {
+      await answerCallbackQuery(
+        env.TELEGRAM_BOT_TOKEN,
+        callbackQuery.id,
+        'Already started or cancelled.',
+      );
+      return;
+    }
+
+    if (env.BLOG_BUCKET) {
+      try {
+        const listed = await env.BLOG_BUCKET.list({ prefix: `tmp/${jobId}/` });
+        if (listed?.objects?.length > 0) {
+          await env.BLOG_BUCKET.delete(listed.objects.map((o) => o.key));
+        }
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+    await env.DB.prepare('DELETE FROM job_media WHERE job_id = ?').bind(jobId).run();
+
+    await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, callbackQuery.id, 'Cancelled.');
+    if (chatId && messageId) {
+      await editMessageText(
+        env.TELEGRAM_BOT_TOKEN,
+        chatId,
+        messageId,
+        `❌ <b>Cancelled</b> job <code>${escapeTelegramHtml(jobId.slice(0, 8))}</code>.`,
+      );
+    }
+    return;
+  }
+
   if (data.startsWith('pub:')) {
     const slug = data.slice('pub:'.length);
     const post = await publishPostBySlug(env, slug);
@@ -1050,7 +1159,7 @@ async function handleTelegramWebhook(request, env, ctx) {
 
   await env.DB.prepare(
     `INSERT INTO jobs (id, telegram_chat_id, telegram_message_id, media_group_id, input_type, input_url, input_text, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'queued')`,
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'pending_confirmation')`,
   )
     .bind(
       jobId,
@@ -1085,35 +1194,45 @@ async function handleTelegramWebhook(request, env, ctx) {
       .run();
   }
 
-  const instance = await env.BLOG_WORKFLOW.create({
-    id: jobId,
-    params: {
-      jobId,
-      chatId: String(chatId),
-      inputType,
-      inputUrl: detectedUrl,
-      inputText: textContent,
-      mediaGroupId,
-    },
-  });
-
-  await env.DB.prepare('UPDATE jobs SET workflow_instance_id = ? WHERE id = ?')
-    .bind(instance.id, jobId)
-    .run();
-
-  const sourceDesc = incomingFile
-    ? 'screenshot(s)'
-    : detectedUrl
-      ? `<code>${escapeTelegramHtml(detectedUrl)}</code>`
-      : 'your topic notes';
+  const typeLabelMap = {
+    url: 'Web URL',
+    facebook: 'Facebook Post',
+    linkedin: 'LinkedIn Post',
+    screenshot: 'Screenshot(s)',
+    text: 'Topic Notes',
+  };
+  const typeLabel = typeLabelMap[inputType] || inputType;
+  const previewSnippet = detectedUrl
+    ? detectedUrl
+    : textContent
+      ? textContent.length > 220
+        ? `${textContent.slice(0, 220)}…`
+        : textContent
+      : 'Attached screenshot(s)';
 
   await sendMessage(
     env.TELEGRAM_BOT_TOKEN,
     chatId,
-    `🚀 <b>Started job</b> <code>${escapeTelegramHtml(jobId.slice(0, 8))}</code>\n📥 Source: ${sourceDesc}\n⏳ Researching &amp; drafting a 3,000–5,000 word post with 3 visuals (takes ~2–3 minutes)...`,
+    [
+      `📝 <b>Confirm Blog Generation</b> (<code>${escapeTelegramHtml(jobId.slice(0, 8))}</code>)`,
+      `📥 <b>Source (${escapeTelegramHtml(typeLabel)}):</b> ${detectedUrl ? `<code>${escapeTelegramHtml(previewSnippet)}</code>` : escapeTelegramHtml(previewSnippet)}`,
+      `📏 <b>Target:</b> 3,000–5,000 words • 3 visuals (1K cover + SVG diagram + data chart)`,
+      '',
+      'Tap <b>Start Generation</b> when ready (if sending multiple screenshots, wait 1–2s for all uploads first).',
+    ].join('\n'),
+    {
+      reply_markup: {
+        inline_keyboard: [
+          [
+            { text: '✅ Start Generation', callback_data: `go:${jobId}` },
+            { text: '❌ Cancel', callback_data: `cancel:${jobId}` },
+          ],
+        ],
+      },
+    },
   );
 
-  return jsonResponse({ ok: true, jobId }, 200);
+  return jsonResponse({ ok: true, jobId, status: 'pending_confirmation' }, 200);
 }
 
 /* -------------------------------------------------------------------------- */
