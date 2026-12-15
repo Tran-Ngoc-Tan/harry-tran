@@ -14,6 +14,7 @@ import { signTempAssetQuery } from './signing.js';
 
 const DEFAULT_TEXT_MODEL = 'gemini-3.8-flash';
 const DEFAULT_IMAGE_MODEL = 'gemini-3.1-flash-image';
+const DEFAULT_INLINE_IMAGE_MODEL = 'gemini-3.1-flash-lite-image';
 
 function countWords(text) {
   const clean = String(text || '')
@@ -180,30 +181,43 @@ const BLUEPRINT_SCHEMA = {
     sourceName: { type: 'string' },
     sourceRepo: { type: 'string' },
     coverPrompt: { type: 'string' },
-    architectureDiagramPrompt: { type: 'string' },
-    architectureNodes: { type: 'array', items: { type: 'string' } },
-    dataChartSpec: {
-      type: 'object',
-      properties: {
-        title: { type: 'string' },
-        subtitle: { type: 'string' },
-        unit: { type: 'string' },
-        sourceNote: { type: 'string' },
-        bars: {
-          type: 'array',
-          items: {
+    inlineVisuals: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          slot: { type: 'string', enum: ['visual_1', 'visual_2'] },
+          type: { type: 'string', enum: ['picture', 'diagram', 'chart'] },
+          caption: { type: 'string' },
+          imagePrompt: { type: 'string' },
+          diagramPrompt: { type: 'string' },
+          diagramNodes: { type: 'array', items: { type: 'string' } },
+          chartSpec: {
             type: 'object',
             properties: {
-              label: { type: 'string' },
-              value: { type: 'number' },
-              displayValue: { type: 'string' },
-              highlight: { type: 'boolean' },
+              title: { type: 'string' },
+              subtitle: { type: 'string' },
+              unit: { type: 'string' },
+              sourceNote: { type: 'string' },
+              bars: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    label: { type: 'string' },
+                    value: { type: 'number' },
+                    displayValue: { type: 'string' },
+                    highlight: { type: 'boolean' },
+                  },
+                  required: ['label', 'value'],
+                },
+              },
             },
-            required: ['label', 'value'],
+            required: ['title', 'subtitle', 'bars'],
           },
         },
+        required: ['slot', 'type', 'caption'],
       },
-      required: ['title', 'subtitle', 'bars'],
     },
     sections: {
       type: 'array',
@@ -215,7 +229,7 @@ const BLUEPRINT_SCHEMA = {
           subheadings: { type: 'array', items: { type: 'string' } },
           keyPoints: { type: 'array', items: { type: 'string' } },
           targetWords: { type: 'integer' },
-          visualSlot: { type: 'string', enum: ['diagram', 'chart', 'none'] },
+          visualSlot: { type: 'string', enum: ['visual_1', 'visual_2', 'none'] },
         },
         required: ['index', 'heading', 'subheadings', 'keyPoints', 'targetWords', 'visualSlot'],
       },
@@ -229,8 +243,7 @@ const BLUEPRINT_SCHEMA = {
     'tags',
     'sourceName',
     'coverPrompt',
-    'architectureDiagramPrompt',
-    'dataChartSpec',
+    'inlineVisuals',
     'sections',
   ],
 };
@@ -302,6 +315,8 @@ export class BlogGenerationWorkflow extends WorkflowEntrypoint {
 
     const textModel = this.env.GEMINI_TEXT_MODEL || DEFAULT_TEXT_MODEL;
     const imageModel = this.env.GEMINI_IMAGE_MODEL || DEFAULT_IMAGE_MODEL;
+    const inlineImageModel =
+      this.env.GEMINI_INLINE_IMAGE_MODEL || DEFAULT_INLINE_IMAGE_MODEL;
     const siteOrigin = (this.env.SITE_ORIGIN || 'https://tranngoctan.io.vn').replace(/\/$/, '');
 
     try {
@@ -529,15 +544,17 @@ REQUIREMENTS:
 - "sourceName": human-readable name of the source topic/article/post.
 - "sourceRepo": clean domain or handle (e.g., "arxiv.org", "github.com/org/repo", "LinkedIn Field Note", or "Tech Field Note").
 - "coverPrompt": detailed visual art-direction prompt for a 16:9 modern editorial tech cover illustration in deep navy (#081226), cobalt blue (#2563eb), cyan (#38bdf8), and clean warm lighting—NO text, NO letters, NO watermarks in the image.
-- "architectureDiagramPrompt": clear specification of 4–6 easy-to-understand components, arrows, and plain-English labels for an 1100x580 diagram.
-- "architectureNodes": 4 concise stage labels (max 22 chars each) as structural summary.
-- "dataChartSpec": a real quantitative comparison chart (4 to 6 bars) built strictly from real numbers found in the research dossier (latency, throughput, cost, accuracy, adoption, context window, etc. — never invent fake statistics; if exact benchmarks aren't applicable, use verified spec/cost/tier numbers from the dossier).
+- "inlineVisuals": EXACTLY 2 items (with "slot": "visual_1" and "slot": "visual_2"). Choose the best 2 visual formats for this specific topic—they CAN BOTH BE "picture" (giving 3 pictures total with the cover!), or any mix of "picture", "diagram", and "chart":
+  * Use type: "picture" when a clean conceptual editorial illustration, scene, or metaphor makes the section intuitive and engaging (provide "imagePrompt" — 16:9 editorial art direction, zero text/words/letters/watermarks).
+  * Use type: "diagram" ONLY when a step-by-step flow or system architecture genuinely clarifies the section (provide "diagramPrompt" and 4 concise "diagramNodes").
+  * Use type: "chart" ONLY when real verified numbers exist in the research brief (provide "chartSpec" built strictly from real numbers—never invent statistics; if strong numbers aren't available, choose "picture" instead).
+  * Every item must include a clear "caption".
 - "sections": EXACTLY 6 approachable sections covering:
   1. What's Going On & Why It Matters
-  2. How It Actually Works (Without the Jargon) (visualSlot: "diagram")
+  2. How It Actually Works (Without the Jargon) (visualSlot: "visual_1")
   3. Under the Hood: Real-World Patterns & Examples
-  4. The Numbers: Benchmarks, Costs & What Actually Moves the Needle (visualSlot: "chart")
-  5. Common Pitfalls, Trade-Offs & Honest Limitations
+  4. Real-World Impact, Trade-Offs & Numbers (visualSlot: "visual_2")
+  5. Common Pitfalls & Honest Limitations
   6. Practical Playbook & Key Takeaways
   Each section must have targetWords between 520 and 680 (total 3,200–4,500 words, strictly within 3,000–5,000 words).`;
 
@@ -561,15 +578,37 @@ REQUIREMENTS:
         }
         blueprint.slug = candidateSlug;
 
-        // Ensure valid visual slots
+        // Ensure valid inlineVisuals and section visual slots
+        if (!Array.isArray(blueprint.inlineVisuals) || blueprint.inlineVisuals.length < 2) {
+          blueprint.inlineVisuals = [
+            {
+              slot: 'visual_1',
+              type: 'picture',
+              caption: `Visualizing ${blueprint.title}`,
+              imagePrompt: `${blueprint.coverPrompt} — focused conceptual scene showing the core workflow in action`,
+            },
+            {
+              slot: 'visual_2',
+              type: 'picture',
+              caption: `Key tradeoffs and real-world takeaways for ${blueprint.sourceName || blueprint.title}`,
+              imagePrompt: `${blueprint.coverPrompt} — balanced visual metaphor of scalability, speed, and reliability`,
+            },
+          ];
+        } else {
+          blueprint.inlineVisuals = blueprint.inlineVisuals.slice(0, 2).map((v, idx) => ({
+            ...v,
+            slot: idx === 0 ? 'visual_1' : 'visual_2',
+          }));
+        }
+
         if (Array.isArray(blueprint.sections) && blueprint.sections.length > 0) {
-          const hasDiagram = blueprint.sections.some((s) => s.visualSlot === 'diagram');
-          const hasChart = blueprint.sections.some((s) => s.visualSlot === 'chart');
-          if (!hasDiagram && blueprint.sections[1]) {
-            blueprint.sections[1].visualSlot = 'diagram';
+          const hasV1 = blueprint.sections.some((s) => s.visualSlot === 'visual_1');
+          const hasV2 = blueprint.sections.some((s) => s.visualSlot === 'visual_2');
+          if (!hasV1 && blueprint.sections[1]) {
+            blueprint.sections[1].visualSlot = 'visual_1';
           }
-          if (!hasChart && blueprint.sections[3]) {
-            blueprint.sections[3].visualSlot = 'chart';
+          if (!hasV2 && blueprint.sections[3]) {
+            blueprint.sections[3].visualSlot = 'visual_2';
           }
         }
 
@@ -706,9 +745,9 @@ Return the complete expanded section Markdown.`;
         }
       }
 
-      // Step 5: Visual Pipeline (Setup #3 — 1 Cover + 1 SVG Diagram + 1 Deterministic Data Chart)
+      // Step 5: Visual Pipeline (1 Cover Picture + 2 Flexible Inline Visuals: picture | diagram | chart)
       await step.do('notify-visuals-start', async () => {
-        await this.notify(chatId, '🎨 Generating 1K cover image, architecture SVG &amp; data chart...');
+        await this.notify(chatId, '🎨 Generating 3 custom visuals (cover + 2 inline figures)...');
         return { notified: true };
       });
 
@@ -728,92 +767,115 @@ Return the complete expanded section Markdown.`;
         const ext = extensionFromMime(imageRes.contentType);
         const coverKey = `img/covers/${blueprint.slug}.${ext}`;
 
-        if (imageRes.stream) {
-          await this.env.BLOG_BUCKET.put(coverKey, imageRes.stream, {
+        await this.env.BLOG_BUCKET.put(
+          coverKey,
+          imageRes.stream ? imageRes.stream : imageRes.bytes,
+          {
             httpMetadata: {
               contentType: imageRes.contentType,
               cacheControl: 'public, max-age=31536000, immutable',
             },
-          });
-        } else {
-          await this.env.BLOG_BUCKET.put(coverKey, imageRes.bytes, {
-            httpMetadata: {
-              contentType: imageRes.contentType,
-              cacheControl: 'public, max-age=31536000, immutable',
-            },
-          });
-        }
+          },
+        );
 
         return { coverKey, contentType: imageRes.contentType };
       });
 
-      const diagramInfo = await step.do('generate-architecture-svg', async () => {
-        const blueprint = await getR2Json(this.env.BLOG_BUCKET, blueprintInfo.blueprintKey);
-        const diagramKey = `img/diagrams/${blueprint.slug}-architecture.svg`;
+      const inlineResults = [];
+      for (let idx = 0; idx < 2; idx += 1) {
+        const visResult = await step.do(`generate-inline-visual-${idx}`, async () => {
+          const blueprint = await getR2Json(this.env.BLOG_BUCKET, blueprintInfo.blueprintKey);
+          const vis = blueprint.inlineVisuals?.[idx] || {
+            slot: idx === 0 ? 'visual_1' : 'visual_2',
+            type: 'picture',
+            caption: blueprint.title,
+            imagePrompt: blueprint.coverPrompt,
+          };
+          const slotName = idx === 0 ? 'visual_1' : 'visual_2';
+          const visNum = idx + 1;
 
-        const svgPrompt = `Generate a clean, publication-grade technical architecture diagram as valid standalone SVG code.
+          if (vis.type === 'chart' && vis.chartSpec && Array.isArray(vis.chartSpec.bars) && vis.chartSpec.bars.length > 0) {
+            const r2Key = `img/charts/${blueprint.slug}-visual-${visNum}.svg`;
+            const chartSvg = renderDataChartSvg(vis.chartSpec);
+            await putR2Text(this.env.BLOG_BUCKET, r2Key, chartSvg, 'image/svg+xml; charset=utf-8');
+            return { slot: slotName, type: 'chart', r2Key, caption: vis.caption || vis.chartSpec.title };
+          }
+
+          if (vis.type === 'diagram') {
+            const r2Key = `img/diagrams/${blueprint.slug}-visual-${visNum}.svg`;
+            const svgPrompt = `Generate a clean, easy-to-read diagram as valid standalone SVG code.
 
 TOPIC: ${blueprint.title}
-ARCHITECTURE SPECIFICATION:
-${blueprint.architectureDiagramPrompt}
+DIAGRAM SPECIFICATION:
+${vis.diagramPrompt || vis.caption}
 
 STRICT SVG REQUIREMENTS:
 - Root element: <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580">
 - Dark theme background: #070d1a rounded rect (rx="18"), card fills #0f172a or #111c33, strokes #1e3a8a or #2563eb, accents #38bdf8, text #f8fafc and #94a3b8.
-- Include a clear title at top-left, 4–6 labeled architectural blocks/layers, directional arrows with <polygon> arrowheads, and zero overlapping text.
+- Include a clear plain-English title at top-left, 4–6 clean blocks, directional arrows with <polygon> arrowheads, and zero overlapping text.
 - Use standard system sans/monospace fonts, NO <script>, NO <foreignObject>, NO external URLs.
 - Output ONLY raw SVG markup.`;
 
-        const { text: rawSvg } = await callGeminiText({
-          apiKey: this.env.GEMINI_API_KEY,
-          model: textModel,
-          input: svgPrompt,
-          serviceTier: 'flex',
-          thinkingLevel: 'low',
-          maxOutputTokens: 4096,
+            const { text: rawSvg } = await callGeminiText({
+              apiKey: this.env.GEMINI_API_KEY,
+              model: textModel,
+              input: svgPrompt,
+              serviceTier: 'flex',
+              thinkingLevel: 'low',
+              maxOutputTokens: 4096,
+            });
+
+            let check = sanitizeAndValidateSvg(rawSvg);
+            if (!check.valid) {
+              const { text: repairedSvg } = await callGeminiText({
+                apiKey: this.env.GEMINI_API_KEY,
+                model: textModel,
+                input: `Fix this SVG so it is valid, self-contained XML with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580">...</svg> and zero scripts. Error: ${check.reason}\n\n${rawSvg}`,
+                serviceTier: 'flex',
+                thinkingLevel: 'low',
+                maxOutputTokens: 4096,
+              });
+              check = sanitizeAndValidateSvg(repairedSvg);
+            }
+
+            const finalSvg = check.valid
+              ? check.svg
+              : renderFallbackArchitectureSvg(vis.caption || blueprint.title, vis.diagramNodes);
+
+            await putR2Text(this.env.BLOG_BUCKET, r2Key, finalSvg, 'image/svg+xml; charset=utf-8');
+            return { slot: slotName, type: 'diagram', r2Key, caption: vis.caption || blueprint.title };
+          }
+
+          // Default / picture: generate a crisp 1K 16:9 editorial picture
+          const picPrompt = `${vis.imagePrompt || vis.caption || blueprint.coverPrompt}. Clean modern editorial illustration, 16:9 widescreen composition, cohesive deep navy, cobalt blue, and warm accent lighting, clear focal subject, zero text, no words, no letters, no watermarks.`;
+          const imageRes = await callGeminiImage({
+            apiKey: this.env.GEMINI_API_KEY,
+            model: inlineImageModel,
+            prompt: picPrompt,
+            aspectRatio: '16:9',
+            imageSize: '1K',
+            mimeType: 'image/jpeg',
+          });
+
+          const ext = extensionFromMime(imageRes.contentType);
+          const r2Key = `img/figures/${blueprint.slug}-visual-${visNum}.${ext}`;
+
+          await this.env.BLOG_BUCKET.put(
+            r2Key,
+            imageRes.stream ? imageRes.stream : imageRes.bytes,
+            {
+              httpMetadata: {
+                contentType: imageRes.contentType,
+                cacheControl: 'public, max-age=31536000, immutable',
+              },
+            },
+          );
+
+          return { slot: slotName, type: 'picture', r2Key, caption: vis.caption || blueprint.title };
         });
 
-        let check = sanitizeAndValidateSvg(rawSvg);
-        if (!check.valid) {
-          const { text: repairedSvg } = await callGeminiText({
-            apiKey: this.env.GEMINI_API_KEY,
-            model: textModel,
-            input: `Fix this SVG so it is valid, self-contained XML with <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580">...</svg> and zero scripts. Error: ${check.reason}\n\n${rawSvg}`,
-            serviceTier: 'flex',
-            thinkingLevel: 'low',
-            maxOutputTokens: 4096,
-          });
-          check = sanitizeAndValidateSvg(repairedSvg);
-        }
-
-        const finalSvg = check.valid
-          ? check.svg
-          : renderFallbackArchitectureSvg(blueprint.title, blueprint.architectureNodes);
-
-        await putR2Text(
-          this.env.BLOG_BUCKET,
-          diagramKey,
-          finalSvg,
-          'image/svg+xml; charset=utf-8',
-        );
-
-        return { diagramKey };
-      });
-
-      const chartInfo = await step.do('generate-data-chart', async () => {
-        const blueprint = await getR2Json(this.env.BLOG_BUCKET, blueprintInfo.blueprintKey);
-        const chartKey = `img/charts/${blueprint.slug}-chart.svg`;
-        const chartSvg = renderDataChartSvg(blueprint.dataChartSpec);
-
-        await putR2Text(
-          this.env.BLOG_BUCKET,
-          chartKey,
-          chartSvg,
-          'image/svg+xml; charset=utf-8',
-        );
-
-        return { chartKey };
-      });
+        inlineResults.push(visResult);
+      }
 
       // Step 6: Assemble Final Markdown, Inject Visuals & Save Draft to D1 + R2
       const savedPost = await step.do('assemble-and-save', async () => {
@@ -821,14 +883,13 @@ STRICT SVG REQUIREMENTS:
         const blueprint = await getR2Json(this.env.BLOG_BUCKET, blueprintInfo.blueprintKey);
         const citations = await getR2Json(this.env.BLOG_BUCKET, researchInfo.citationsKey);
 
+        const visualBySlot = Object.fromEntries(inlineResults.map((v) => [v.slot, v]));
         const parts = [];
         for (const sec of sectionResults) {
           let secText = await getR2Text(this.env.BLOG_BUCKET, sec.key);
-          if (sec.visualSlot === 'diagram') {
-            secText = `${secText}\n\n![Architecture Diagram: ${blueprint.title}](/api/blog/assets/${diagramInfo.diagramKey})`;
-          } else if (sec.visualSlot === 'chart') {
-            const chartTitle = blueprint.dataChartSpec?.title || 'Key Quantitative Benchmarks';
-            secText = `${secText}\n\n![${chartTitle}](/api/blog/assets/${chartInfo.chartKey})`;
+          const vis = visualBySlot[sec.visualSlot];
+          if (vis) {
+            secText = `${secText}\n\n![${vis.caption}](/api/blog/assets/${vis.r2Key})`;
           }
           parts.push(secText);
         }
@@ -869,6 +930,9 @@ STRICT SVG REQUIREMENTS:
         const dateLabel = formatDateLabel(new Date());
         const tags = Array.isArray(blueprint.tags) ? blueprint.tags.slice(0, 4) : ['AI Research'];
 
+        const visual1Key = inlineResults[0]?.r2Key || '';
+        const visual2Key = inlineResults[1]?.r2Key || '';
+
         await this.env.DB.prepare(
           `INSERT INTO posts (
             number, slug, level, level_label, level_short,
@@ -894,8 +958,8 @@ STRICT SVG REQUIREMENTS:
             readTime,
             JSON.stringify(tags),
             coverInfo.coverKey,
-            diagramInfo.diagramKey,
-            chartInfo.chartKey,
+            visual1Key,
+            visual2Key,
             markdownKey,
             previewToken,
             String(chatId),
@@ -925,6 +989,7 @@ STRICT SVG REQUIREMENTS:
           wordCount: finalWordCount,
           readTime,
           previewToken,
+          visualSummary: ['cover', ...inlineResults.map((v) => v.type)].join(' + '),
         };
       });
 
@@ -935,7 +1000,7 @@ STRICT SVG REQUIREMENTS:
           `✅ <b>Draft Ready (#${escapeTelegramHtml(savedPost.number)})</b>`,
           '',
           `<b>${escapeTelegramHtml(savedPost.title)}</b>`,
-          `📝 <b>${savedPost.wordCount.toLocaleString()}</b> words • ⏱ ${escapeTelegramHtml(savedPost.readTime)} • 🎨 <b>3 visuals</b> (1K cover + SVG diagram + data chart)`,
+          `📝 <b>${savedPost.wordCount.toLocaleString()}</b> words • ⏱ ${escapeTelegramHtml(savedPost.readTime)} • 🎨 <b>3 visuals</b> (${escapeTelegramHtml(savedPost.visualSummary || 'cover + 2 inline')})`,
           '',
           `🔗 <a href="${previewUrl}">Open Private Draft Preview</a>`,
         ].join('\n');

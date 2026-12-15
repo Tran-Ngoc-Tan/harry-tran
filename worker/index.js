@@ -1216,7 +1216,7 @@ async function handleTelegramWebhook(request, env, ctx) {
     [
       `📝 <b>Confirm Blog Generation</b> (<code>${escapeTelegramHtml(jobId.slice(0, 8))}</code>)`,
       `📥 <b>Source (${escapeTelegramHtml(typeLabel)}):</b> ${detectedUrl ? `<code>${escapeTelegramHtml(previewSnippet)}</code>` : escapeTelegramHtml(previewSnippet)}`,
-      `📏 <b>Target:</b> 3,000–5,000 words • 3 visuals (1K cover + SVG diagram + data chart)`,
+      `📏 <b>Target:</b> 3,000–5,000 words • 3 visuals (cover + 2 tailored illustrations/diagrams/charts)`,
       '',
       'Tap <b>Start Generation</b> when ready (if sending multiple screenshots, wait 1–2s for all uploads first).',
     ].join('\n'),
