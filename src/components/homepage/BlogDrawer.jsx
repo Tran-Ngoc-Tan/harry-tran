@@ -83,7 +83,7 @@ function parseHeadings(markdown) {
     if (inFence) {
       continue;
     }
-    const headingMatch = line.match(/^(#{2,3})\s+(.+?)\s*$/);
+    const headingMatch = line.match(/^(##)\s+(.+?)\s*$/);
     if (headingMatch) {
       const depth = headingMatch[1].length;
       const rawText = headingMatch[2].replace(/\s+#+\s*$/, '').trim();
@@ -949,8 +949,8 @@ export default function BlogDrawer({
                       key={item.id}
                       type="button"
                       className={`blog-reader__toc-link ${
-                        item.depth === 3 ? 'is-sub' : ''
-                      } ${activeHeadingId === item.id ? 'is-active' : ''}`}
+                        activeHeadingId === item.id ? 'is-active' : ''
+                      }`}
                       onClick={(event) => {
                         event.currentTarget.blur();
                         scrollToHeading(item.id);
@@ -973,8 +973,8 @@ export default function BlogDrawer({
                         key={item.id}
                         type="button"
                         className={`blog-reader__toc-link ${
-                          item.depth === 3 ? 'is-sub' : ''
-                        } ${activeHeadingId === item.id ? 'is-active' : ''}`}
+                          activeHeadingId === item.id ? 'is-active' : ''
+                        }`}
                         onClick={(event) => {
                         event.currentTarget.blur();
                         scrollToHeading(item.id);

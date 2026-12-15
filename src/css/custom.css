@@ -6341,9 +6341,21 @@ html[data-theme='light'] .blog-drawer-backdrop {
 }
 
 /* Article Reader */
+.blog-reader {
+  --bd-toc-width: 250px;
+  --bd-layout-gap: 2.5rem;
+  display: grid;
+  grid-template-columns: var(--bd-toc-width) minmax(0, 1fr);
+  column-gap: var(--bd-layout-gap);
+  align-items: start;
+  align-content: start;
+}
+
 .blog-reader__hero {
-  max-width: 62rem;
-  margin: 0 auto 2.5rem;
+  grid-column: 2;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 2.5rem;
 }
 
 .blog-reader__breadcrumbs {
@@ -6489,8 +6501,9 @@ html[data-theme='light'] .blog-drawer-backdrop {
 
 .blog-reader__mobile-toc {
   display: none;
-  margin: 0 auto 1.5rem;
-  max-width: 62rem;
+  margin: 0 0 1.5rem;
+  width: 100%;
+  max-width: none;
   border: 1px solid var(--bd-border);
   border-radius: 1rem;
   background: var(--bd-surface);
@@ -6513,9 +6526,10 @@ html[data-theme='light'] .blog-drawer-backdrop {
 }
 
 .blog-reader__layout {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-columns: var(--bd-toc-width) minmax(0, 1fr);
+  gap: var(--bd-layout-gap);
   align-items: start;
 }
 
@@ -6579,7 +6593,8 @@ html[data-theme='light'] .blog-drawer-backdrop {
 
 /* Reader Prose */
 .blog-reader__prose {
-  max-width: 780px;
+  width: 100%;
+  max-width: none;
   min-width: 0;
   font-size: 1.03rem;
   line-height: 1.82;
@@ -6831,8 +6846,10 @@ html[data-theme='light'] .blog-drawer-backdrop {
 
 /* Bottom Navigation */
 .blog-reader__footer-nav {
-  max-width: 62rem;
-  margin: 3.5rem auto 0;
+  grid-column: 2;
+  width: 100%;
+  max-width: none;
+  margin: 3.5rem 0 0;
   padding-top: 2rem;
   border-top: 1px solid var(--bd-border);
 }
@@ -6894,8 +6911,19 @@ html[data-theme='light'] .blog-drawer-backdrop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .blog-reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-reader__hero,
+  .blog-reader__mobile-toc,
+  .blog-reader__layout,
+  .blog-reader__footer-nav {
+    grid-column: 1;
+  }
+
   .blog-reader__layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .blog-reader__toc {
