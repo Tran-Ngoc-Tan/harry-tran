@@ -1010,7 +1010,7 @@ async function handleTelegramWebhook(request, env, ctx) {
       await sendMessage(
         env.TELEGRAM_BOT_TOKEN,
         chatId,
-        '📸 Got your screenshot! Resuming deep research &amp; 5,000+ word drafting...',
+        '📸 Got your screenshot! Resuming deep research &amp; 3,000–5,000 word drafting...',
       );
       return jsonResponse({ ok: true, resumed: true }, 200);
     }
@@ -1024,7 +1024,7 @@ async function handleTelegramWebhook(request, env, ctx) {
       await sendMessage(
         env.TELEGRAM_BOT_TOKEN,
         chatId,
-        '📝 Got your pasted text! Resuming deep research &amp; 5,000+ word drafting...',
+        '📝 Got your pasted text! Resuming deep research &amp; 3,000–5,000 word drafting...',
       );
       return jsonResponse({ ok: true, resumed: true }, 200);
     }
@@ -1110,7 +1110,7 @@ async function handleTelegramWebhook(request, env, ctx) {
   await sendMessage(
     env.TELEGRAM_BOT_TOKEN,
     chatId,
-    `🚀 <b>Started job</b> <code>${escapeTelegramHtml(jobId.slice(0, 8))}</code>\n📥 Source: ${sourceDesc}\n⏳ Researching &amp; drafting a 5,000+ word post with 3 visuals (takes ~2–4 minutes)...`,
+    `🚀 <b>Started job</b> <code>${escapeTelegramHtml(jobId.slice(0, 8))}</code>\n📥 Source: ${sourceDesc}\n⏳ Researching &amp; drafting a 3,000–5,000 word post with 3 visuals (takes ~2–3 minutes)...`,
   );
 
   return jsonResponse({ ok: true, jobId }, 200);

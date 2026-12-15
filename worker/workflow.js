@@ -469,7 +469,7 @@ export class BlogGenerationWorkflow extends WorkflowEntrypoint {
         await this.notify(chatId, '🔍 Researching topic deeply with Google Search...');
         const source = await getR2Json(this.env.BLOG_BUCKET, sourceKey);
 
-        const researchPrompt = `You are a Principal AI & Systems Architect preparing a deep technical research dossier for a 5,000+ word engineering blog post.
+        const researchPrompt = `You are a Principal AI & Systems Architect preparing a deep technical research dossier for a 3,000–5,000 word engineering blog post.
 
 SOURCE MATERIAL:
 Type: ${source.inputType}
@@ -512,7 +512,7 @@ Output a detailed, well-structured Markdown research dossier with explicit URL c
         const source = await getR2Json(this.env.BLOG_BUCKET, sourceKey);
         const research = await getR2Text(this.env.BLOG_BUCKET, researchInfo.researchKey);
 
-        const blueprintPrompt = `Create a structured JSON blueprint for a comprehensive 5,500+ word technical blog post written in English (matching the engineering depth and analytical style of Harry Tran's AI Engineering guides).
+        const blueprintPrompt = `Create a structured JSON blueprint for a comprehensive 3,000–5,000 word technical blog post written in English (matching the engineering depth and analytical style of Harry Tran's AI Engineering guides).
 
 SOURCE SUMMARY:
 ${source.extractedText.slice(0, 3500)}
@@ -532,16 +532,14 @@ REQUIREMENTS:
 - "architectureDiagramPrompt": clear specification of 4–6 system components, data flows, and labels for an 1100x580 technical architecture SVG diagram.
 - "architectureNodes": 4 concise stage labels (max 22 chars each) as structural summary.
 - "dataChartSpec": a real quantitative comparison chart (4 to 6 bars) built strictly from real numbers found in the research dossier (latency, throughput, cost, accuracy, adoption, context window, etc. — never invent fake statistics; if exact benchmarks aren't applicable, use verified spec/cost/tier numbers from the dossier).
-- "sections": EXACTLY 8 sections covering:
+- "sections": EXACTLY 6 sections covering:
   1. Executive Overview & Strategic Context
   2. Core Architecture & First-Principles Mechanics (visualSlot: "diagram")
-  3. Deep Dive: Protocols, Data Flows & Implementation Internals
+  3. Deep Dive: Implementation Internals & Production Patterns
   4. Quantitative Benchmarks, Economics & Cost Analysis (visualSlot: "chart")
-  5. Production Patterns, Code & Configuration Blueprints
-  6. Failure Modes, Security & Edge-Case Mitigations
-  7. Comparative Landscape & Decision Framework
-  8. Implementation Roadmap & Key Architectural Takeaways
-  Each section must have targetWords between 680 and 750 (total >= 5,500 words).`;
+  5. Failure Modes, Security & Comparative Trade-offs
+  6. Implementation Roadmap & Key Architectural Takeaways
+  Each section must have targetWords between 520 and 680 (total 3,200–4,500 words, strictly within 3,000–5,000 words).`;
 
         const { text } = await callGeminiText({
           apiKey: this.env.GEMINI_API_KEY,
@@ -589,7 +587,7 @@ REQUIREMENTS:
       await step.do('notify-drafting-start', async () => {
         await this.notify(
           chatId,
-          `✍️ Drafting 5,000+ word deep dive across <b>${blueprintInfo.sectionCount}</b> sections...`,
+          `✍️ Drafting 3,000–5,000 word deep dive across <b>${blueprintInfo.sectionCount}</b> sections...`,
         );
         return { notified: true };
       });
@@ -614,7 +612,7 @@ Heading: ## ${i + 1}. ${section.heading}
 Suggested Subheadings (###): ${(section.subheadings || []).join(', ')}
 Key Points to Cover:
 ${(section.keyPoints || []).map((kp) => `- ${kp}`).join('\n')}
-Target Length: ${Math.max(680, section.targetWords || 700)} to 850 words of dense, authoritative technical prose.
+Target Length: ${Math.min(720, Math.max(500, section.targetWords || 600))} words (keep strictly between 500 and 700 words, never exceeding 750 words, so the complete post stays within 3,000–5,000 words) of dense, authoritative technical prose.
 
 PREVIOUS SECTIONS COVERED (do NOT repeat these; build seamlessly on them):
 ${priorContext}
@@ -636,7 +634,7 @@ WRITING RULES:
             input: sectionPrompt,
             serviceTier: 'flex',
             thinkingLevel: 'low',
-            maxOutputTokens: 3200,
+            maxOutputTokens: 2400,
           });
 
           const sectionKey = `tmp/${jobId}/section-${i}.md`;
@@ -663,18 +661,18 @@ WRITING RULES:
         rollingSummaries.push(secMeta.summary);
       }
 
-      // Word-count gate: expand up to 2 shortest sections if total < 5,000 words
+      // Word-count gate: expand up to 2 shortest sections if total < 3,000 words
       let totalWords = sectionResults.reduce((acc, s) => acc + s.wordCount, 0);
-      if (totalWords < 5000) {
+      if (totalWords < 3000) {
         const sortedByShort = [...sectionResults].sort((a, b) => a.wordCount - b.wordCount);
         const toExpand = sortedByShort.slice(0, 2);
 
         for (const target of toExpand) {
-          if (totalWords >= 5000) break;
+          if (totalWords >= 3000) break;
           const expanded = await step.do(`expand-section-${target.index}`, async () => {
             const existingMd = await getR2Text(this.env.BLOG_BUCKET, target.key);
             const research = await getR2Text(this.env.BLOG_BUCKET, researchInfo.researchKey);
-            const needed = Math.max(450, Math.min(900, 5200 - totalWords + 250));
+            const needed = Math.max(350, Math.min(750, 3300 - totalWords + 200));
 
             const expandPrompt = `Expand the following technical blog section by adding ~${needed} more words of concrete implementation depth (e.g., an extra ### subsection with a practical configuration/code example, edge-case matrix table, or production failure-mode walkthrough) grounded in the research dossier. Keep the exact opening ## heading and preserve all existing accurate content.
 
