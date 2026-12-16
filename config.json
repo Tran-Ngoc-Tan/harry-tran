@@ -1,6 +1,10 @@
 {
   "environments": {
     "local": {
+      "routing": {
+        "url": "http://localhost:3000",
+        "baseUrl": "/"
+      },
       "pages": {
         "index": true,
         "about": true,
@@ -28,6 +32,41 @@
       }
     },
     "remote": {
+      "routing": {
+        "url": "https://tran-ngoc-tan.github.io",
+        "baseUrl": "/harry-tran/"
+      },
+      "pages": {
+        "index": true,
+        "about": true,
+        "my-personal-branding-page": false,
+        "faq": false,
+        "getting-started": false,
+        "release-notes": false,
+        "editor": false,
+        "editor-settings": false
+      },
+      "docs": {
+        "pmbok-8": true,
+        "pmbok-8-intro": true,
+        "pmbok-8-terms": true,
+        "pmbok-8-principles": true,
+        "pmbok-8-approaches": true,
+        "pmbok-8-performance": true,
+        "pmbok-8-ittos": true,
+        "pmbok-8-processes": true,
+        "pmbok-8-agile": true,
+        "pmbok-8-ai": true
+      },
+      "features": {
+        "showMyLearning": false
+      }
+    },
+    "cloudflare": {
+      "routing": {
+        "url": "https://tranngoctan.io.vn",
+        "baseUrl": "/"
+      },
       "pages": {
         "index": true,
         "about": true,

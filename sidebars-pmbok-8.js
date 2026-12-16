@@ -1,12 +1,7 @@
 // @ts-check
-const sitePageConfig = require('./config.json');
+const { getSiteEnvConfig } = require('./plugins/site-env.cjs');
 
-const isRemote =
-  process.env.SITE_ENV === 'remote' ||
-  (process.env.SITE_ENV !== 'local' && process.env.GITHUB_ACTIONS === 'true');
-const activeEnv = isRemote ? 'remote' : 'local';
-const envConfig = sitePageConfig.environments?.[activeEnv] ?? {};
-const isDocEnabled = (docId) => envConfig.docs?.[docId] !== false;
+const { isDocEnabled } = getSiteEnvConfig();
 
 const pmbokTopics = [
   {

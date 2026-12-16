@@ -1,30 +1,17 @@
 const { themes } = require('prism-react-renderer');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const sitePageConfig = require('./config.json');
+const { getSiteEnvConfig } = require('./plugins/site-env.cjs');
 
-const isRemote =
-  process.env.SITE_ENV === 'remote' ||
-  (process.env.SITE_ENV !== 'local' &&
-    (process.env.GITHUB_ACTIONS === 'true' ||
-      process.env.WORKERS_CI === '1' ||
-      process.env.CI === 'true'));
-const activeEnv = isRemote ? 'remote' : 'local';
-const envConfig = sitePageConfig.environments?.[activeEnv] ?? {};
-
-const isGitHubPages =
-  process.env.DEPLOY_TARGET === 'github-pages' ||
-  (process.env.DEPLOY_TARGET !== 'cloudflare' &&
-    process.env.GITHUB_ACTIONS === 'true');
-
-const siteUrl =
-  process.env.SITE_URL ||
-  (isGitHubPages
-    ? 'https://tran-ngoc-tan.github.io'
-    : 'https://tranngoctan.io.vn');
-
-const isPageEnabled = (key) => envConfig.pages?.[key] !== false;
-const isDocEnabled = (docId) => envConfig.docs?.[docId] !== false;
+const {
+  activeEnv,
+  envConfig,
+  isLocal,
+  siteUrl,
+  baseUrl,
+  isPageEnabled,
+  isDocEnabled,
+} = getSiteEnvConfig();
 
 const defaultPageExcludes = [
   '**/_*.{js,jsx,ts,tsx,md,mdx}',
@@ -56,11 +43,6 @@ const code_themes = {
   light: themes.github,
   dark: themes.dracula,
 };
-
-const rawBaseUrl =
-  process.env.BASE_URL || (isGitHubPages ? '/harry-tran/' : '/');
-const trimmedBaseUrl = rawBaseUrl.replace(/^\/+|\/+$/g, '');
-const baseUrl = trimmedBaseUrl ? `/${trimmedBaseUrl}/` : '/';
 
 const editUrl =
   process.env.NODE_ENV === 'production'
@@ -492,7 +474,7 @@ module.exports = {
   trailingSlash: false,
   customFields: {
     activeEnv,
-    showMyLearning: envConfig.features?.showMyLearning ?? !isRemote,
+    showMyLearning: envConfig.features?.showMyLearning ?? isLocal,
     enabledPages: envConfig.pages ?? {},
     enabledDocs: envConfig.docs ?? {},
   },

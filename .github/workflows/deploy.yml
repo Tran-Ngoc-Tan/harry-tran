@@ -33,6 +33,7 @@ jobs:
 
       - name: Build website
         env:
+          SITE_ENV: remote
           DEPLOY_TARGET: github-pages
         run: npm run build
 
