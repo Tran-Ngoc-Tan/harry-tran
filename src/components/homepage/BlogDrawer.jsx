@@ -6,6 +6,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import ReactMarkdown from 'react-markdown';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   ArrowUp,
@@ -21,7 +22,17 @@ import {
   Sun,
   X,
 } from 'react-feather';
-import { BLOG_LEVELS, BLOG_POSTS, getBlogPostBySlug } from '../../data/blogPosts';
+import { BLOG_POSTS, getBlogPostBySlug } from '../../data/blogPosts';
+
+const PREFERRED_BLOG_TAGS = [
+  'AI',
+  'Software Development',
+  'Course',
+  'AI Agents',
+  'Project Management',
+  'Agile',
+  'Personal Finance',
+];
 
 const markdownCache = new Map();
 
@@ -312,10 +323,11 @@ export default function BlogDrawer({
   const { siteConfig } = useDocusaurusContext();
   const baseUrl = siteConfig?.baseUrl || '/';
   const avatarUrl = useBaseUrl('/img/brand/harry_avatar.jpg');
+  const heroImageUrl = useBaseUrl('/img/blog/blog-hero-editorial.jpg');
 
   const scrollRef = useRef(null);
   const [dynamicPosts, setDynamicPosts] = useState([]);
-  const [selectedLevel, setSelectedLevel] = useState('all');
+  const [selectedTag, setSelectedTag] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [markdownText, setMarkdownText] = useState('');
   const [loading, setLoading] = useState(false);
@@ -388,29 +400,83 @@ export default function BlogDrawer({
       ? allPosts[activePostIndex + 1]
       : null;
 
-  const visibleLevels = useMemo(
-    () =>
-      BLOG_LEVELS.map((lvl) => {
-        const count =
-          lvl.level === null
-            ? allPosts.length
-            : allPosts.filter((post) => post.level === lvl.level).length;
-        const baseName = lvl.shortLabel.replace(/\s*\(\d+\)$/, '');
-        return {
-          ...lvl,
-          count,
-          displayLabel: `${baseName} (${count})`,
-        };
-      }).filter((lvl) => lvl.level === null || lvl.count > 0),
-    [allPosts],
-  );
+  const { topTagFilters, totalUniqueTagsCount } = useMemo(() => {
+    const preferredOrder = new Map(
+      PREFERRED_BLOG_TAGS.map((tag, idx) => [tag.toLowerCase(), idx]),
+    );
+    const preferredLabels = new Map(
+      PREFERRED_BLOG_TAGS.map((tag) => [tag.toLowerCase(), tag]),
+    );
+    const counts = new Map();
+
+    for (const post of allPosts) {
+      const seenInPost = new Set();
+      for (const rawTag of post.tags || []) {
+        const cleaned = String(rawTag || '').trim().replace(/^#+/, '');
+        if (!cleaned) {
+          continue;
+        }
+        const key = cleaned.toLowerCase();
+        if (seenInPost.has(key)) {
+          continue;
+        }
+        seenInPost.add(key);
+        const existing = counts.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          counts.set(key, {
+            id: key,
+            tag: preferredLabels.get(key) || cleaned,
+            label: preferredLabels.get(key) || cleaned,
+            count: 1,
+          });
+        }
+      }
+    }
+
+    const sortedTags = Array.from(counts.values()).sort((a, b) => {
+      if (b.count !== a.count) {
+        return b.count - a.count;
+      }
+      const orderA = preferredOrder.has(a.id) ? preferredOrder.get(a.id) : Number.MAX_SAFE_INTEGER;
+      const orderB = preferredOrder.has(b.id) ? preferredOrder.get(b.id) : Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) {
+        return orderA - orderB;
+      }
+      return a.label.localeCompare(b.label);
+    });
+
+    const topSeven = sortedTags.slice(0, 7).map((item) => ({
+      ...item,
+      displayLabel: `${item.label} (${item.count})`,
+    }));
+
+    return {
+      totalUniqueTagsCount: sortedTags.length,
+      topTagFilters: [
+        {
+          id: 'all',
+          tag: null,
+          label: 'All',
+          count: allPosts.length,
+          displayLabel: `All (${allPosts.length})`,
+        },
+        ...topSeven,
+      ],
+    };
+  }, [allPosts]);
 
   const filteredPosts = useMemo(() => {
-    const levelDef = BLOG_LEVELS.find((lvl) => lvl.id === selectedLevel);
     const query = searchQuery.trim().toLowerCase();
     return allPosts.filter((post) => {
-      if (levelDef && levelDef.level !== null && post.level !== levelDef.level) {
-        return false;
+      if (selectedTag !== 'all') {
+        const matchesTag = (post.tags || []).some(
+          (t) => String(t || '').trim().replace(/^#+/, '').toLowerCase() === selectedTag,
+        );
+        if (!matchesTag) {
+          return false;
+        }
       }
       if (!query) {
         return true;
@@ -428,19 +494,8 @@ export default function BlogDrawer({
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [allPosts, selectedLevel, searchQuery]);
+  }, [allPosts, selectedTag, searchQuery]);
 
-  const totalWordsLabel = useMemo(() => {
-    const sum = allPosts.reduce((acc, item) => acc + (item.wordCount || 0), 0);
-    return `${sum.toLocaleString()}+`;
-  }, [allPosts]);
-
-  const totalVisualsCount = useMemo(
-    () => allPosts.reduce((acc, item) => acc + (item.visualCount || 2), 0),
-    [allPosts],
-  );
-
-  const activeLevelCount = visibleLevels.filter((lvl) => lvl.level !== null).length;
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') {
@@ -666,7 +721,7 @@ export default function BlogDrawer({
       className="blog-drawer-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={activePost ? activePost.title : 'AI Engineering Blog'}
+      aria-label={activePost ? activePost.title : "Harry Tran's Personal Blog"}
       onScroll={handleDrawerScroll}
     >
       <div className="blog-drawer__shell">
@@ -686,9 +741,9 @@ export default function BlogDrawer({
                 <div className="blog-drawer__brand">
                   <div className="home-header__monogram">HT</div>
                   <div>
-                    <span className="blog-drawer__brand-title">AI Engineering Blog</span>
+                    <span className="blog-drawer__brand-title">Harry Tran&apos;s Personal Blog</span>
                     <span className="blog-drawer__brand-sub">
-                      {allPosts.length} Deep-Dive Technical Guides • {activeLevelCount} Tracks
+                      {allPosts.length} Deep-Dive Technical Guides • {totalUniqueTagsCount} Topics
                     </span>
                   </div>
                 </div>
@@ -733,53 +788,50 @@ export default function BlogDrawer({
         {!activePost ? (
           <main className="blog-drawer__content">
             <section className="blog-index__hero">
-              <p className="blog-index__kicker">
-                <span className="blog-index__kicker-bar" aria-hidden="true" />
-                <span>Curated 4-Level AI Engineering Roadmap</span>
-              </p>
-              <h1 className="blog-index__title">
-                From Prompt Craft to Building Neural Networks from Scratch
-              </h1>
-              <p className="blog-index__subtitle">
-                Comprehensive 5,000+ word architectural overviews and field research covering
-                industry-standard tutorials, cloud SDKs, multi-agent frameworks, and first-principles
-                deep learning.
-              </p>
-
-              <div className="blog-index__metrics" aria-label="Blog collection metrics">
-                <div className="blog-index__metric">
-                  <strong>{allPosts.length} Guides</strong>
-                  <span>Long-Form Deep Dives</span>
+              <div className="blog-index__hero-copy">
+                <h1 className="blog-index__title">
+                  Things I read, Things to learn
+                  <br />
+                  and Things I think about
+                </h1>
+                <div className="blog-index__disclaimer" role="note">
+                  <AlertTriangle
+                    size={18}
+                    className="blog-index__disclaimer-icon"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    <strong>Disclaimer:</strong> The articles below are AI-generated notes created
+                    to capture ideas and summarize useful resources I find online. Because AI can
+                    make errors, the content may not be fully accurate and does not necessarily
+                    reflect my personal perspective. Please do not cite or use these notes for
+                    further research.
+                  </p>
                 </div>
-                <div className="blog-index__metric">
-                  <strong>{activeLevelCount} Tracks</strong>
-                  <span>Foundations to Research</span>
-                </div>
-                <div className="blog-index__metric">
-                  <strong>{totalWordsLabel}</strong>
-                  <span>Technical Words Written</span>
-                </div>
-                <div className="blog-index__metric">
-                  <strong>{totalVisualsCount} Visuals</strong>
-                  <span>Covers, Diagrams &amp; Charts</span>
-                </div>
+              </div>
+              <div className="blog-index__hero-media">
+                <img
+                  src={heroImageUrl}
+                  alt="Editorial illustration representing reading, learning, and reflection"
+                  className="blog-index__hero-img"
+                />
               </div>
             </section>
 
             <section className="blog-index__controls" aria-label="Filter blog guides">
-              <div className="blog-index__pills" role="tablist" aria-label="Filter by mastery level">
-                {visibleLevels.map((level) => (
+              <div className="blog-index__pills" role="tablist" aria-label="Filter by top tags">
+                {topTagFilters.map((item) => (
                   <button
-                    key={level.id}
+                    key={item.id}
                     type="button"
                     role="tab"
-                    aria-selected={selectedLevel === level.id}
+                    aria-selected={selectedTag === item.id}
                     className={`blog-index__pill ${
-                      selectedLevel === level.id ? 'is-active' : ''
+                      selectedTag === item.id ? 'is-active' : ''
                     }`}
-                    onClick={() => setSelectedLevel(level.id)}
+                    onClick={() => setSelectedTag(item.id)}
                   >
-                    {level.displayLabel}
+                    {item.displayLabel}
                   </button>
                 ))}
               </div>
@@ -806,7 +858,7 @@ export default function BlogDrawer({
                   type="button"
                   className="blog-drawer__back-btn"
                   onClick={() => {
-                    setSelectedLevel('all');
+                    setSelectedTag('all');
                     setSearchQuery('');
                   }}
                 >
@@ -845,7 +897,7 @@ export default function BlogDrawer({
                         <div className="blog-card__tags">
                           {post.tags.slice(0, 3).map((tag) => (
                             <span key={tag} className="blog-card__tag">
-                              {tag}
+                              {String(tag).replace(/^#+/, '')}
                             </span>
                           ))}
                         </div>

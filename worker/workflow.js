@@ -540,7 +540,7 @@ REQUIREMENTS:
 - "title": catchy, natural, plain-English title (avoid stiff corporate/academic buzzwords).
 - "subtitle": friendly 1-sentence hook explaining what the reader will learn.
 - "excerpt": clear, inviting 2-sentence card summary for the blog index.
-- "tags": 3 to 4 crisp tags (e.g., ["AI Agents", "Practical Guide", "Workflows"]).
+- "tags": 3 to 4 crisp tags without a leading "#". Put 1 to 2 matching core categories from ["AI", "Course", "Personal Finance", "Software Development", "Agile", "Project Management", "AI Agents"] first, followed by 1 to 2 specific topic tags.
 - "sourceName": human-readable name of the source topic/article/post.
 - "sourceRepo": clean domain or handle (e.g., "arxiv.org", "github.com/org/repo", "LinkedIn Field Note", or "Tech Field Note").
 - "coverPrompt": detailed visual art-direction prompt for a 16:9 modern editorial tech cover illustration in deep navy (#081226), cobalt blue (#2563eb), cyan (#38bdf8), and clean warm lighting—NO text, NO letters, NO watermarks in the image.

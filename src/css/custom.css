@@ -6003,8 +6003,35 @@ html[data-theme='light'] .blog-drawer-backdrop {
 
 /* Index View */
 .blog-index__hero {
-  max-width: 56rem;
-  margin-bottom: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+  align-items: stretch;
+  gap: 2rem;
+  margin-bottom: 2.25rem;
+}
+
+.blog-index__hero-copy {
+  min-width: 0;
+}
+
+.blog-index__hero-media {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--bd-border);
+  border-radius: 1.15rem;
+  background: var(--bd-surface);
+  box-shadow: var(--bd-shadow);
+  height: 100%;
+  min-height: 0;
+}
+
+.blog-index__hero-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .blog-index__kicker {
@@ -6037,7 +6064,7 @@ html[data-theme='light'] .blog-drawer-backdrop {
   color: transparent;
   -webkit-text-fill-color: transparent;
   font-family: var(--martyn-font-heading, 'Plus Jakarta Sans', sans-serif);
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.12;
@@ -6049,6 +6076,49 @@ html[data-theme='light'] .blog-drawer-backdrop {
   color: var(--bd-body);
   font-size: 1.05rem;
   line-height: 1.7;
+}
+
+.blog-index__disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 48rem;
+  margin: 0;
+  padding: 0.95rem 1.15rem;
+  border: 1px solid rgb(245 158 11 / 38%);
+  border-left: 4px solid #f59e0b;
+  border-radius: 0.85rem;
+  background: rgb(245 158 11 / 10%);
+  color: #fef3c7;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.blog-index__disclaimer-icon {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: #fbbf24;
+}
+
+.blog-index__disclaimer p {
+  margin: 0;
+}
+
+.blog-index__disclaimer strong {
+  color: #fbbf24;
+  font-weight: 700;
+}
+
+html[data-theme='light'] .blog-index__disclaimer {
+  border-color: #fde68a;
+  border-left-color: #d97706;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+html[data-theme='light'] .blog-index__disclaimer-icon,
+html[data-theme='light'] .blog-index__disclaimer strong {
+  color: #b45309;
 }
 
 .blog-index__metrics {
@@ -6968,6 +7038,19 @@ html[data-theme='light'] .blog-drawer-backdrop {
 
   .blog-reader__prose {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 960px) {
+  .blog-index__hero {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .blog-index__hero-media {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 260px;
   }
 }
 
