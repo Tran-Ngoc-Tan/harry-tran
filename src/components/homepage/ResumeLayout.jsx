@@ -37,14 +37,14 @@ export function ResumeWatermark({ image, className = '' }) {
 }
 
 export function ResumeDownloadButton() {
-  const cvUrl = useBaseUrl('/cv/Tan-Ngoc-Tran-CV-Dec-2026.pdf');
+  const cvUrl = useBaseUrl('/cv/Tan-Ngoc-Tran-CV-Dec-2026.pdf?v=20261221');
   return (
     <a
       className="resume-download-button"
       href={cvUrl}
       download="Tan-Ngoc-Tran-CV-Dec-2026.pdf"
     >
-      <span>Download CV</span>
+      <span>Download my CV</span>
       <span aria-hidden="true">↓</span>
     </a>
   );

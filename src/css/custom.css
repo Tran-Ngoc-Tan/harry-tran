@@ -3067,7 +3067,7 @@ body:has(.resume-page) main.container.margin-vert--lg {
   align-items: center;
   justify-content: center;
   border-radius: 1.5rem;
-  padding: clamp(1.5rem, 3vw, 2.25rem);
+  padding: clamp(1.25rem, 2.5vw, 1.75rem) clamp(1.5rem, 3vw, 2.25rem);
   text-align: center;
 }
 
@@ -3089,7 +3089,7 @@ body:has(.resume-page) main.container.margin-vert--lg {
 }
 
 .resume-profile-name {
-  margin: 1.25rem 0 0.25rem !important;
+  margin: 1rem 0 0.2rem !important;
   color: #f8fafc;
   font-size: 1.35rem;
   font-weight: 750;
@@ -3102,7 +3102,7 @@ body:has(.resume-page) main.container.margin-vert--lg {
 
 .resume-profile-role {
   max-width: none;
-  margin: 0.25rem 0 1.4rem !important;
+  margin: 0.2rem 0 1.1rem !important;
   color: #cbd5e1;
   font-size: 0.92rem;
   font-weight: 600;
@@ -3165,6 +3165,28 @@ body:has(.resume-page) main.container.margin-vert--lg {
   color: #64748b;
 }
 
+.resume-profile-website {
+  width: 100%;
+  margin: 0.9rem 0 0 !important;
+  border-top: 1px solid rgb(51 65 85 / 55%);
+  padding-top: 0.85rem;
+  color: #cbd5e1;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.resume-profile-website a {
+  color: #7dd3fc;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.resume-profile-website a:hover,
+.resume-profile-website a:focus-visible {
+  text-decoration: underline;
+}
+
 .resume-download-button {
   display: inline-flex;
   width: 100%;
@@ -3194,7 +3216,8 @@ body:has(.resume-page) main.container.margin-vert--lg {
 
 .resume-intro .resume-download-button {
   width: auto;
-  margin-top: 0;
+  min-width: min(100%, 21rem);
+  margin-top: auto;
   padding: 0.75rem 1.4rem;
 }
 
@@ -3202,8 +3225,8 @@ body:has(.resume-page) main.container.margin-vert--lg {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  padding: clamp(0.5rem, 2vw, 1.75rem) 0;
+  justify-content: flex-start;
+  padding: 0;
 }
 
 .resume-intro h1 {
@@ -3814,6 +3837,15 @@ html[data-theme='light'] body:has(.resume-page) {
 .resume-page .resume-social-unavailable,
 .resume-page .resume-social-unavailable svg {
   color: var(--resume-muted);
+}
+
+.resume-page .resume-profile-website {
+  border-top-color: var(--resume-border);
+  color: var(--resume-body);
+}
+
+.resume-page .resume-profile-website a {
+  color: var(--resume-accent);
 }
 
 .resume-page .resume-intro h1 {
