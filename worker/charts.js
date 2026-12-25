@@ -165,8 +165,10 @@ export function renderFallbackArchitectureSvg(title, nodes = []) {
 export function sanitizeAndValidateSvg(rawText) {
   let svg = String(rawText || '')
     .replace(/^```(?:svg|xml)?\s*/i, '')
-    .replace(/\s*```$/i, '')
     .trim();
+  if (svg.endsWith('```')) {
+    svg = svg.slice(0, -3).trimEnd();
+  }
 
   const startIdx = svg.search(/<svg[\s>]/i);
   const endIdx = svg.lastIndexOf('</svg>');

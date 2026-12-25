@@ -11,7 +11,19 @@ const INITIAL_FORM = {
   website: '',
 };
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = {
+  test(value) {
+    if (typeof value !== 'string' || value.length < 3 || value.length > 254) {
+      return false;
+    }
+    if (/\s/.test(value)) return false;
+    const atIdx = value.indexOf('@');
+    if (atIdx <= 0 || atIdx !== value.lastIndexOf('@')) return false;
+    const domain = value.slice(atIdx + 1);
+    const dotIdx = domain.lastIndexOf('.');
+    return dotIdx > 0 && dotIdx < domain.length - 1;
+  },
+};
 
 export default function ContactModal({ isOpen, onClose }) {
   const avatarUrl = useBaseUrl('/img/brand/harry_avatar.jpg');

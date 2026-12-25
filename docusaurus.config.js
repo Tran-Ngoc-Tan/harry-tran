@@ -2,6 +2,7 @@ const { themes } = require('prism-react-renderer');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { getSiteEnvConfig } = require('./plugins/site-env.cjs');
+const { PMBOK_DOCS_PLUGINS } = require('./plugins/pmbok-topics.cjs');
 
 const {
   activeEnv,
@@ -119,51 +120,7 @@ const docs = [
   },
 
   // PMBOK 8 — topic plugins (each has its own sidebar)
-  {
-    id: 'pmbok-8-intro',
-    path: 'docs/pmbok-8-intro',
-    routeBasePath: '/pmbok-8/introduction-to-project-management',
-  },
-  {
-    id: 'pmbok-8-terms',
-    path: 'docs/pmbok-8-terms',
-    routeBasePath: '/pmbok-8/project-management-terms',
-  },
-  {
-    id: 'pmbok-8-principles',
-    path: 'docs/pmbok-8-principles',
-    routeBasePath: '/pmbok-8/project-management-principles',
-  },
-  {
-    id: 'pmbok-8-approaches',
-    path: 'docs/pmbok-8-approaches',
-    routeBasePath: '/pmbok-8/project-approaches',
-  },
-  {
-    id: 'pmbok-8-performance',
-    path: 'docs/pmbok-8-performance',
-    routeBasePath: '/pmbok-8/project-performance-domains',
-  },
-  {
-    id: 'pmbok-8-ittos',
-    path: 'docs/pmbok-8-ittos',
-    routeBasePath: '/pmbok-8/project-common-ittos',
-  },
-  {
-    id: 'pmbok-8-processes',
-    path: 'docs/pmbok-8-processes',
-    routeBasePath: '/pmbok-8/project-processes',
-  },
-  {
-    id: 'pmbok-8-agile',
-    path: 'docs/pmbok-8-agile',
-    routeBasePath: '/pmbok-8/agile-mindset-and-leadership',
-  },
-  {
-    id: 'pmbok-8-ai',
-    path: 'docs/pmbok-8-ai',
-    routeBasePath: '/pmbok-8/ai-in-project-management',
-  },
+  ...PMBOK_DOCS_PLUGINS,
 ];
 
 /** @type {import('@docusaurus/plugin-content-docs').Options} */

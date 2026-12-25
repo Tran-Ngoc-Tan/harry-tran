@@ -169,19 +169,12 @@ function DocSearch({ contextualSearch, externalUrlRegex, ...props }) {
         DocSearchModal &&
         searchContainer.current &&
         createPortal(
-          <div
-            className="fixed inset-0 z-[300] flex flex-col overflow-y-auto"
-            onClick={(e) => {
-              if (
-                e.target === e.currentTarget ||
-                e.target.classList.contains('overlay')
-              ) {
-                onClose();
-              }
-            }}
-          >
-            <div
-              className="overlay absolute inset-0 z-0 bg-black/40 backdrop-blur-sm"
+          <div className="fixed inset-0 z-[300] flex flex-col overflow-y-auto">
+            <button
+              type="button"
+              aria-label="Close search"
+              className="overlay absolute inset-0 z-0 cursor-default border-0 bg-black/40 backdrop-blur-sm"
+              onClick={onClose}
             />
 
             <DocSearchModal

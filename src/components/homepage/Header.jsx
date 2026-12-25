@@ -25,7 +25,10 @@ function parseBlogHash(hash, search = '') {
     return { open: true, slug: null, previewToken };
   }
   if (pathPart.startsWith('blog/')) {
-    const slug = decodeURIComponent(pathPart.slice('blog/'.length)).replace(/\/+$/, '');
+    let slug = decodeURIComponent(pathPart.slice('blog/'.length));
+    while (slug.endsWith('/')) {
+      slug = slug.slice(0, -1);
+    }
     return { open: true, slug: slug || null, previewToken };
   }
   return { open: false, slug: null, previewToken };

@@ -27,15 +27,23 @@ function countWords(text) {
   return clean.split(/\s+/).filter(Boolean).length;
 }
 
+function trimChar(str, ch) {
+  let start = 0;
+  let end = str.length;
+  while (start < end && str[start] === ch) start += 1;
+  while (end > start && str[end - 1] === ch) end -= 1;
+  return str.slice(start, end);
+}
+
 function slugify(value) {
-  const clean = String(value || '')
+  const raw = String(value || '')
     .toLowerCase()
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
-    .slice(0, 60)
-    .replace(/^-+|-+$/g, '');
+    .slice(0, 60);
+  const clean = trimChar(raw, '-');
   return clean || `research-post-${Date.now()}`;
 }
 
@@ -54,12 +62,29 @@ function formatDateLabel(date = new Date()) {
   });
 }
 
+function stripAngleBracketTags(input) {
+  let out = '';
+  let inTag = false;
+  for (let i = 0; i < input.length; i += 1) {
+    const ch = input[i];
+    if (ch === '<') {
+      inTag = true;
+      out += ' ';
+    } else if (ch === '>' && inTag) {
+      inTag = false;
+    } else if (!inTag) {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 function stripHtmlToText(html) {
-  return String(html || '')
+  const withoutBlocks = String(html || '')
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ');
+  return stripAngleBracketTags(withoutBlocks)
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
@@ -74,15 +99,25 @@ function extractMetaTags(html) {
   if (titleMatch) {
     tags.title = stripHtmlToText(titleMatch[1]);
   }
-  const metaRegex = /<meta\s+([^>]+)>/gi;
-  let match;
-  while ((match = metaRegex.exec(html)) !== null) {
-    const attrs = match[1];
+  const lower = html.toLowerCase();
+  let pos = 0;
+  while (pos < lower.length) {
+    const start = lower.indexOf('<meta', pos);
+    if (start === -1) break;
+    const after = lower[start + 5];
+    if (!after || !' \t\r\n'.includes(after)) {
+      pos = start + 5;
+      continue;
+    }
+    const end = lower.indexOf('>', start + 6);
+    if (end === -1) break;
+    const attrs = html.slice(start + 6, end);
     const nameMatch = attrs.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i);
     const contentMatch = attrs.match(/content\s*=\s*["']([^"']*)["']/i);
     if (nameMatch && contentMatch) {
       tags[nameMatch[1].toLowerCase()] = contentMatch[1];
     }
+    pos = end + 1;
   }
   return tags;
 }
@@ -163,10 +198,12 @@ async function getR2Text(bucket, key) {
 }
 
 function parseJsonStrict(raw) {
-  const cleaned = String(raw || '')
+  let cleaned = String(raw || '')
     .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/i, '')
     .trim();
+  if (cleaned.endsWith('```')) {
+    cleaned = cleaned.slice(0, -3).trimEnd();
+  }
   return JSON.parse(cleaned);
 }
 
@@ -683,8 +720,20 @@ TONE & WRITING STYLE (VERY IMPORTANT):
           await putR2Text(this.env.BLOG_BUCKET, sectionKey, text.trim());
 
           const wc = countWords(text);
-          const firstPara = text
-            .replace(/^#+\s+.*\n+/m, '')
+          const lines = text.split('\n');
+          let startIdx = 0;
+          if (lines[0] && lines[0].startsWith('#')) {
+            const hashEnd = lines[0].search(/[^#]/);
+            if (hashEnd > 0 && (lines[0][hashEnd] === ' ' || lines[0][hashEnd] === '\t')) {
+              startIdx = 1;
+              while (startIdx < lines.length && lines[startIdx].trim() === '') {
+                startIdx += 1;
+              }
+            }
+          }
+          const firstPara = lines
+            .slice(startIdx)
+            .join('\n')
             .split(/\n\n+/)[0]
             ?.slice(0, 180)
             .replace(/\s+/g, ' ')

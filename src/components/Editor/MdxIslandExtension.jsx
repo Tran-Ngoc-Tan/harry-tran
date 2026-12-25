@@ -32,16 +32,30 @@ function parseYouTubeEmbedTag(raw) {
     'aspectRatio',
   ]);
 
-  const stringAttrRe = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-  let attrMatch;
-  while ((attrMatch = stringAttrRe.exec(attrString)) !== null) {
-    const [, name, doubleQuoted, singleQuoted] = attrMatch;
-    if (allowedStringAttrs.has(name)) {
-      props[name] = (doubleQuoted ?? singleQuoted ?? '').replaceAll(
-        '&quot;',
-        '"',
-      );
+  let pos = 0;
+  while (pos < attrString.length) {
+    while (pos < attrString.length && /\s/.test(attrString[pos])) pos += 1;
+    const nameStart = pos;
+    while (pos < attrString.length && /\w/.test(attrString[pos])) pos += 1;
+    const name = attrString.slice(nameStart, pos);
+    if (!name) {
+      pos += 1;
+      continue;
     }
+    while (pos < attrString.length && /\s/.test(attrString[pos])) pos += 1;
+    if (attrString[pos] !== '=') continue;
+    pos += 1;
+    while (pos < attrString.length && /\s/.test(attrString[pos])) pos += 1;
+    const quote = attrString[pos];
+    if (quote !== '"' && quote !== "'") continue;
+    const valueStart = pos + 1;
+    const valueEnd = attrString.indexOf(quote, valueStart);
+    if (valueEnd === -1) break;
+    const rawValue = attrString.slice(valueStart, valueEnd);
+    if (allowedStringAttrs.has(name)) {
+      props[name] = rawValue.replaceAll('&quot;', '"');
+    }
+    pos = valueEnd + 1;
   }
 
   const boolAttrMatch = attrString.match(
@@ -149,135 +163,102 @@ function MdxIslandView({ node }) {
 const inlineTokenPattern = /^MDXINLINE_[A-Za-z0-9]+_\d+_END/;
 const blockTokenPattern = /^MDXBLOCK_[A-Za-z0-9]+_\d+_END/;
 
-export const MdxIsland = Node.create({
+function createMdxIslandNode({
+  name,
+  group,
+  inline = false,
+  tag,
+  dataAttr,
+  viewComponent,
+  tokenPrefix,
+  tokenPattern,
+}) {
+  return Node.create({
+    name,
+    group,
+    inline,
+    atom: true,
+    selectable: true,
+
+    addAttributes() {
+      return {
+        raw: {
+          default: '',
+          parseHTML: (element) => element.getAttribute('data-raw') || '',
+          renderHTML: (attrs) => ({ 'data-raw': attrs.raw || '' }),
+        },
+        placeholder: {
+          default: '',
+          parseHTML: (element) => element.getAttribute('data-placeholder') || '',
+          renderHTML: (attrs) => ({ 'data-placeholder': attrs.placeholder || '' }),
+        },
+      };
+    },
+
+    parseHTML() {
+      return [{ tag: `${tag}[${dataAttr}]` }];
+    },
+
+    renderHTML({ HTMLAttributes }) {
+      return [
+        tag,
+        mergeAttributes(HTMLAttributes, { [dataAttr]: '' }),
+        getIslandLabel(HTMLAttributes.raw || ''),
+      ];
+    },
+
+    addNodeView() {
+      return ReactNodeViewRenderer(viewComponent);
+    },
+
+    parseMarkdown(token) {
+      const placeholder = token.raw ? token.raw.trim() : '';
+      return {
+        type: this.name,
+        attrs: {
+          raw: getMdxIslandSource(placeholder) || placeholder,
+          placeholder,
+        },
+      };
+    },
+
+    renderMarkdown(node) {
+      return node?.attrs?.placeholder || '';
+    },
+
+    markdownTokenizer: {
+      name,
+      level: inline ? 'inline' : 'block',
+      start(src) {
+        return src.indexOf(tokenPrefix);
+      },
+      tokenize(src) {
+        const match = tokenPattern.exec(src);
+        if (!match) return undefined;
+        return { type: name, raw: match[0] };
+      },
+    },
+  });
+}
+
+export const MdxIsland = createMdxIslandNode({
   name: 'mdxIsland',
   group: 'inline',
   inline: true,
-  atom: true,
-  selectable: true,
-
-  addAttributes() {
-    return {
-      raw: {
-        default: '',
-        parseHTML: (element) => element.getAttribute('data-raw') || '',
-        renderHTML: (attrs) => ({ 'data-raw': attrs.raw || '' }),
-      },
-      placeholder: {
-        default: '',
-        parseHTML: (element) => element.getAttribute('data-placeholder') || '',
-        renderHTML: (attrs) => ({ 'data-placeholder': attrs.placeholder || '' }),
-      },
-    };
-  },
-
-  parseHTML() {
-    return [{ tag: 'span[data-mdx-island]' }];
-  },
-
-  renderHTML({ HTMLAttributes }) {
-    return [
-      'span',
-      mergeAttributes(HTMLAttributes, { 'data-mdx-island': '' }),
-      getIslandLabel(HTMLAttributes.raw || ''),
-    ];
-  },
-
-  addNodeView() {
-    return ReactNodeViewRenderer(MdxIslandView);
-  },
-
-  parseMarkdown(token) {
-    const placeholder = token.raw ? token.raw.trim() : '';
-    return {
-      type: this.name,
-      attrs: {
-        raw: getMdxIslandSource(placeholder) || placeholder,
-        placeholder,
-      },
-    };
-  },
-
-  renderMarkdown(node) {
-    return node?.attrs?.placeholder || '';
-  },
-
-  markdownTokenizer: {
-    name: 'mdxIsland',
-    level: 'inline',
-    start(src) {
-      return src.indexOf('MDXINLINE_');
-    },
-    tokenize(src) {
-      const match = inlineTokenPattern.exec(src);
-      if (!match) return undefined;
-      return { type: 'mdxIsland', raw: match[0] };
-    },
-  },
+  tag: 'span',
+  dataAttr: 'data-mdx-island',
+  viewComponent: MdxIslandView,
+  tokenPrefix: 'MDXINLINE_',
+  tokenPattern: inlineTokenPattern,
 });
 
-export const MdxBlockIsland = Node.create({
+export const MdxBlockIsland = createMdxIslandNode({
   name: 'mdxBlockIsland',
   group: 'block',
-  atom: true,
-  selectable: true,
-
-  addAttributes() {
-    return {
-      raw: {
-        default: '',
-        parseHTML: (element) => element.getAttribute('data-raw') || '',
-        renderHTML: (attrs) => ({ 'data-raw': attrs.raw || '' }),
-      },
-      placeholder: {
-        default: '',
-        parseHTML: (element) => element.getAttribute('data-placeholder') || '',
-        renderHTML: (attrs) => ({ 'data-placeholder': attrs.placeholder || '' }),
-      },
-    };
-  },
-
-  parseHTML() {
-    return [{ tag: 'div[data-mdx-island-block]' }];
-  },
-
-  renderHTML({ HTMLAttributes }) {
-    return [
-      'div',
-      mergeAttributes(HTMLAttributes, { 'data-mdx-island-block': '' }),
-      getIslandLabel(HTMLAttributes.raw || ''),
-    ];
-  },
-
-  addNodeView() {
-    return ReactNodeViewRenderer(MdxBlockIslandView);
-  },
-
-  parseMarkdown(token) {
-    const placeholder = token.raw ? token.raw.trim() : '';
-    return {
-      type: this.name,
-      attrs: {
-        raw: getMdxIslandSource(placeholder) || placeholder,
-        placeholder,
-      },
-    };
-  },
-
-  renderMarkdown(node) {
-    return node?.attrs?.placeholder || '';
-  },
-
-  markdownTokenizer: {
-    name: 'mdxBlockIsland',
-    level: 'block',
-    start(src) {
-      return src.indexOf('MDXBLOCK_');
-    },
-    tokenize(src) {
-      const match = blockTokenPattern.exec(src);
-      if (!match) return undefined;
-      return { type: 'mdxBlockIsland', raw: match[0] };
-    },
-  },
+  inline: false,
+  tag: 'div',
+  dataAttr: 'data-mdx-island-block',
+  viewComponent: MdxBlockIslandView,
+  tokenPrefix: 'MDXBLOCK_',
+  tokenPattern: blockTokenPattern,
 });

@@ -43,36 +43,52 @@ const changeTypes = [
   },
 ];
 
+function toPascalTag(tagName) {
+  return tagName
+    .split('-')
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
+}
+
 function convertHtmlTagsInTextToReactTags(text) {
-  // Regular expression to match all instances of dashed lower case html tags, including self-closing tags
-  const htmlTagRegex = /<\s*\/?\s*([a-z][a-z0-9-]*)(\s[^>]*?)?\s*\/?>/g;
+  const input = String(text || '');
+  let out = '';
+  let pos = 0;
 
-  // Function to convert each html tag to React-like tag name
-  const convertTag = (match, tagName, attributes, offset, string) => {
-    // Convert tagName to React-like tag name
-    let reactTagName = tagName
-      .split('-')
-      .map((part, index) =>
-        index === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1),
-      )
-      .join('');
+  while (pos < input.length) {
+    const start = input.indexOf('<', pos);
+    if (start === -1) {
+      out += input.slice(pos);
+      break;
+    }
+    const end = input.indexOf('>', start + 1);
+    if (end === -1) {
+      out += input.slice(pos);
+      break;
+    }
 
-    reactTagName = reactTagName.charAt(0).toUpperCase() + reactTagName.slice(1);
+    out += input.slice(pos, start);
+    const inner = input.slice(start + 1, end).trim();
+    const isClosing = inner.startsWith('/');
+    const isSelfClosing = !isClosing && inner.endsWith('/');
+    const core = inner
+      .slice(isClosing ? 1 : 0, isSelfClosing ? inner.length - 1 : inner.length)
+      .trim();
+    const match = core.match(/^([a-z][a-z0-9-]*)([\s\S]*)$/);
 
-    // Check if the original tag was self-closing
-    const isSelfClosing = match.trim().endsWith('/>');
+    if (!match) {
+      out += input.slice(start, end + 1);
+    } else {
+      const reactTagName = toPascalTag(match[1]);
+      const attributes = match[2] || '';
+      out += `<${isClosing ? '/' : ''}${reactTagName}${attributes}${
+        isSelfClosing ? ' /' : ''
+      }>`;
+    }
+    pos = end + 1;
+  }
 
-    // Reconstruct the tag with the converted tag name
-    const reactTag = `<${match.charAt(1) === '/' ? '/' : ''}${reactTagName}${
-      attributes ? attributes : ''
-    }${isSelfClosing ? ' /' : ''}>`;
-    return reactTag;
-  };
-
-  // Replace each html tag in the text with its React-like version
-  const convertedText = text.replace(htmlTagRegex, convertTag);
-
-  return convertedText;
+  return out;
 }
 
 export default function ReleaseNotesGenerator({ noteKey, tagType }) {
@@ -81,7 +97,8 @@ export default function ReleaseNotesGenerator({ noteKey, tagType }) {
   useEffect(() => {
     fetch(`/release-notes/${noteKey}.json`)
       .then((response) => response.json())
-      .then((result) => setReleaseNotes(result));
+      .then((result) => setReleaseNotes(result))
+      .catch(() => undefined);
   }, [noteKey]);
 
   return (

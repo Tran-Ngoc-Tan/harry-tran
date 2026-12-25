@@ -64,3 +64,20 @@ export function describeGitHubError(error) {
     ? error.message
     : 'An unexpected error occurred.';
 }
+
+export function loadSavedEditorConfig() {
+  const token = window.localStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  const savedSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
+  let settings = DEFAULT_SETTINGS;
+
+  if (savedSettings) {
+    const parsedSettings = JSON.parse(savedSettings);
+    settings = {
+      owner: parsedSettings.owner || DEFAULT_SETTINGS.owner,
+      repo: parsedSettings.repo || DEFAULT_SETTINGS.repo,
+      branch: parsedSettings.branch || DEFAULT_SETTINGS.branch,
+    };
+  }
+
+  return { token, settings };
+}

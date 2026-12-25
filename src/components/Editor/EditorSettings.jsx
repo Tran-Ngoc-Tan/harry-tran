@@ -6,6 +6,7 @@ import {
   SETTINGS_STORAGE_KEY,
   TOKEN_STORAGE_KEY,
   describeGitHubError,
+  loadSavedEditorConfig,
 } from './githubEditorConfig';
 import styles from './EditorSettings.module.css';
 
@@ -17,16 +18,9 @@ export default function EditorSettings() {
 
   useEffect(() => {
     try {
-      setToken(window.localStorage.getItem(TOKEN_STORAGE_KEY) || '');
-      const savedSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
-      if (savedSettings) {
-        const parsedSettings = JSON.parse(savedSettings);
-        setSettings({
-          owner: parsedSettings.owner || DEFAULT_SETTINGS.owner,
-          repo: parsedSettings.repo || DEFAULT_SETTINGS.repo,
-          branch: parsedSettings.branch || DEFAULT_SETTINGS.branch,
-        });
-      }
+      const saved = loadSavedEditorConfig();
+      setToken(saved.token);
+      setSettings(saved.settings);
     } catch (error) {
       setNotice({
         type: 'error',

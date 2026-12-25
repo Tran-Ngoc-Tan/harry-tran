@@ -51,21 +51,15 @@ function Accordion({ title, children, open, onOpen, onClose }) {
       aria-controls={panelId}
     >
       {/* Summary */}
-      <div
-        role="heading"
+      <button
+        type="button"
         className={clsx(
-          'flex w-full cursor-pointer select-none items-center justify-between gap-4 border-0 border-solid bg-transparent p-6',
+          'flex w-full cursor-pointer select-none items-center justify-between gap-4 border-0 border-solid bg-transparent p-6 text-left',
           open && '!pb-0 text-primary dark:text-primary-100',
         )}
-        tabIndex={0}
         onClick={handleOpen}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleOpen();
-          }
-        }}
-        id={headingId}
+        aria-expanded={open}
+        aria-controls={panelId}
       >
         <h3 id={headingId} className="text-lg font-semibold">
           {title}
@@ -84,7 +78,7 @@ function Accordion({ title, children, open, onOpen, onClose }) {
             )}
           />
         </div>
-      </div>
+      </button>
 
       {/* Contents */}
       <div
@@ -110,11 +104,38 @@ export default function FAQPage() {
   const noiseBgLight = useBaseUrl('/static/landing-page/grid-light.svg');
   const noiseBgDark = useBaseUrl('/static/landing-page/grid-dark.svg');
 
-  const prefixRootRelativeMarkdown = (markdown) =>
-    markdown.replace(
-      /(!?)\[([^\]]+)\]\(\/(?!\/)([^)]*)\)/g,
-      (_, bang, label, path) => `${bang}[${label}](${siteBaseUrl}${path})`,
-    );
+  const prefixRootRelativeMarkdown = (markdown) => {
+    let result = '';
+    let idx = 0;
+    while (idx < markdown.length) {
+      const openIdx = markdown.indexOf('[', idx);
+      if (openIdx === -1) {
+        result += markdown.slice(idx);
+        break;
+      }
+      const closeBracket = markdown.indexOf('](', openIdx + 1);
+      if (closeBracket === -1) {
+        result += markdown.slice(idx);
+        break;
+      }
+      const urlStart = closeBracket + 2;
+      const isRootRelative =
+        markdown[urlStart] === '/' && markdown[urlStart + 1] !== '/';
+      const closeParen = isRootRelative ? markdown.indexOf(')', urlStart) : -1;
+      if (closeParen === -1) {
+        result += markdown.slice(idx, openIdx + 1);
+        idx = openIdx + 1;
+        continue;
+      }
+      const hasBang = openIdx > idx && markdown[openIdx - 1] === '!';
+      const prefixEnd = hasBang ? openIdx - 1 : openIdx;
+      const label = markdown.slice(openIdx + 1, closeBracket);
+      const path = markdown.slice(urlStart + 1, closeParen);
+      result += `${markdown.slice(idx, prefixEnd)}${hasBang ? '!' : ''}[${label}](${siteBaseUrl}${path})`;
+      idx = closeParen + 1;
+    }
+    return result;
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

@@ -65,30 +65,34 @@ export default function SidebarMenu() {
               styles.section,
               isCurrentSection && styles.sectionActive,
             )}
-            onClick={navigateToFirstSection}
-            onKeyDown={(e) => {
-              if (e.code === 'Space' || e.code == 'Enter') {
-                navigateToFirstSection();
-              }
-            }}
-            tabIndex={0}
             key={group.name}
           >
-            <div className={clsx(styles.label, className)}>{name}</div>
-            <div>
-              {isCurrentSection ? (
-                <div className={styles.row}>
-                  <SectionsMenu
-                    value={getSelectedValue(docs)}
-                    values={docs}
-                    onValueChange={handleSectionChange}
-                    triggerClassName={styles.sectionsMenu}
-                  />
+            {isCurrentSection ? (
+              <>
+                <div className={clsx(styles.label, className)}>{name}</div>
+                <div>
+                  <div className={styles.row}>
+                    <SectionsMenu
+                      value={getSelectedValue(docs)}
+                      values={docs}
+                      onValueChange={handleSectionChange}
+                      triggerClassName={styles.sectionsMenu}
+                    />
+                  </div>
                 </div>
-              ) : (
-                <p className={styles.description}>{description}</p>
-              )}
-            </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="w-full cursor-pointer border-0 bg-transparent p-0 text-left"
+                onClick={navigateToFirstSection}
+              >
+                <div className={clsx(styles.label, className)}>{name}</div>
+                <div>
+                  <p className={styles.description}>{description}</p>
+                </div>
+              </button>
+            )}
           </div>
         );
       })}

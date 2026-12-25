@@ -20,7 +20,8 @@ export const MavenLatestInstallation = ({ pkg }) => {
       requestOptions,
     )
       .then((response) => response.json())
-      .then((result) => setVersion(result.latestVersion ?? '+'));
+      .then((result) => setVersion(result.latestVersion ?? '+'))
+      .catch(() => undefined);
   }, []);
   return (
     <div>
@@ -47,7 +48,8 @@ export const CocoaPodInstallation = ({ pkg, path }) => {
 
     fetch(url, requestOptions)
       .then((response) => response.json())
-      .then((result) => setVersion(result[result.length - 1]['name']));
+      .then((result) => setVersion(result[result.length - 1]['name']))
+      .catch(() => undefined);
   }, []);
 
   return (
@@ -66,7 +68,7 @@ export const WebCoreCDNInstallation = () => {
       const version = await latestNPMVersion({ pkg: 'web-core' });
       setVersion(`-${version}`);
     }
-    load();
+    load().catch(() => undefined);
   }, []);
 
   return (
@@ -87,7 +89,7 @@ export const HTMLUIKitInstallation = () => {
       const versionUI = await latestNPMVersion({ pkg: 'ui-kit' });
       setUIKitVersion(`@${versionUI}`);
     }
-    load();
+    load().catch(() => undefined);
   }, []);
 
   return (
@@ -114,7 +116,7 @@ export const HTMLUIKitUtilsInstallation = ({
       const versionUI = await latestNPMVersion({ pkg: 'ui-kit' });
       setUIKitVersion(`@${versionUI}`);
     }
-    load();
+    load().catch(() => undefined);
   }, []);
 
   return (

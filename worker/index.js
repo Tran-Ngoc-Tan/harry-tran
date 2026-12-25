@@ -13,7 +13,19 @@ export { BlogGenerationWorkflow };
 
 const MAX_BODY_BYTES = 16 * 1024;
 const MAX_TELEGRAM_BODY_BYTES = 256 * 1024;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function isValidEmail(email) {
+  if (typeof email !== 'string' || email.length < 3 || email.length > 254) {
+    return false;
+  }
+  if (/\s/.test(email)) return false;
+  const atIdx = email.indexOf('@');
+  if (atIdx <= 0 || atIdx !== email.lastIndexOf('@')) return false;
+  const domain = email.slice(atIdx + 1);
+  const dotIdx = domain.lastIndexOf('.');
+  return dotIdx > 0 && dotIdx < domain.length - 1;
+}
+
+const EMAIL_REGEX = { test: isValidEmail };
 
 function getAllowedOrigins(env) {
   if (!env || typeof env.ALLOWED_ORIGINS !== 'string') {
@@ -565,7 +577,12 @@ function constantTimeEquals(a, b) {
 
 function extractFirstUrl(text) {
   const match = String(text || '').match(/https?:\/\/[^\s<>()]+/i);
-  return match ? match[0].replace(/[.,;!?]+$/, '') : '';
+  if (!match) return '';
+  let url = match[0];
+  while (url.length > 0 && '.,;!?'.includes(url[url.length - 1])) {
+    url = url.slice(0, -1);
+  }
+  return url;
 }
 
 function classifyUrl(url) {

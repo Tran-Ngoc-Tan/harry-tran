@@ -92,7 +92,7 @@ for (const component of components) {
   }
 
   /** If there is no usage documentation for any framework, skip component */
-  if (component?.usage && Object.keys(component.usage) === 0) {
+  if (component?.usage && Object.keys(component.usage).length === 0) {
     continue;
   }
 

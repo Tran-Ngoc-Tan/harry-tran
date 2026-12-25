@@ -26,11 +26,10 @@ import {
 } from './MdxIslandExtension';
 import {
   DEFAULT_SETTINGS,
-  SETTINGS_STORAGE_KEY,
-  TOKEN_STORAGE_KEY,
   decodeBase64Utf8,
   describeGitHubError,
   encodeBase64Utf8,
+  loadSavedEditorConfig,
 } from './githubEditorConfig';
 import {
   getMdxIslandSource,
@@ -369,16 +368,9 @@ export default function GithubTiptapEditor({ filePath, title, onClose }) {
 
   useEffect(() => {
     try {
-      setToken(window.localStorage.getItem(TOKEN_STORAGE_KEY) || '');
-      const savedSettings = window.localStorage.getItem(SETTINGS_STORAGE_KEY);
-      if (savedSettings) {
-        const parsedSettings = JSON.parse(savedSettings);
-        setSettings({
-          owner: parsedSettings.owner || DEFAULT_SETTINGS.owner,
-          repo: parsedSettings.repo || DEFAULT_SETTINGS.repo,
-          branch: parsedSettings.branch || DEFAULT_SETTINGS.branch,
-        });
-      }
+      const saved = loadSavedEditorConfig();
+      setToken(saved.token);
+      setSettings(saved.settings);
     } catch (error) {
       setNotice({
         type: 'error',

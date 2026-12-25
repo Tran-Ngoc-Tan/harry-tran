@@ -287,12 +287,19 @@ async function handleRequest(request, response, next) {
         return;
       }
 
-      if (
-        !email ||
-        email.length < 3 ||
-        email.length > 254 ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-      ) {
+      const atIdx = email ? email.indexOf('@') : -1;
+      const domain = atIdx > 0 ? email.slice(atIdx + 1) : '';
+      const dotIdx = domain.lastIndexOf('.');
+      const validEmail =
+        email &&
+        email.length >= 3 &&
+        email.length <= 254 &&
+        !/\s/.test(email) &&
+        atIdx > 0 &&
+        atIdx === email.lastIndexOf('@') &&
+        dotIdx > 0 &&
+        dotIdx < domain.length - 1;
+      if (!validEmail) {
         sendJson(response, 400, {
           ok: false,
           error: 'Please provide a valid email address.',

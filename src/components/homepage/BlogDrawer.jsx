@@ -69,9 +69,33 @@ function resolveAssetUrl(assetPath, baseUrl = '/') {
   return `${normalizedBase}${assetPath.replace(/^\//, '')}`;
 }
 
+function stripMarkdownLinks(input) {
+  let out = '';
+  let idx = 0;
+  while (idx < input.length) {
+    const open = input.indexOf('[', idx);
+    if (open === -1) {
+      out += input.slice(idx);
+      break;
+    }
+    const mid = input.indexOf('](', open + 1);
+    if (mid === -1) {
+      out += input.slice(idx);
+      break;
+    }
+    const close = input.indexOf(')', mid + 2);
+    if (close === -1) {
+      out += input.slice(idx);
+      break;
+    }
+    out += input.slice(idx, open) + input.slice(open + 1, mid);
+    idx = close + 1;
+  }
+  return out;
+}
+
 function stripInlineMarkdown(text) {
-  return String(text || '')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+  return stripMarkdownLinks(String(text || ''))
     .replace(/`([^`]+)`/g, '$1')
     .replace(/[*_~]/g, '')
     .trim();
@@ -113,14 +137,19 @@ function parseHeadings(markdown) {
     if (inFence) {
       continue;
     }
-    const headingMatch = line.match(/^(##)\s+(.+?)\s*$/);
-    if (headingMatch) {
-      const depth = headingMatch[1].length;
-      const rawText = headingMatch[2].replace(/\s+#+\s*$/, '').trim();
+    const isH2 =
+      line.startsWith('## ') || line.startsWith('##\t');
+    if (isH2) {
+      let rawText = line.slice(2).trim();
+      let end = rawText.length;
+      while (end > 0 && rawText[end - 1] === '#') end -= 1;
+      if (end < rawText.length && end > 0 && /\s/.test(rawText[end - 1])) {
+        rawText = rawText.slice(0, end).trimEnd();
+      }
       const text = stripInlineMarkdown(rawText);
       if (text) {
         headings.push({
-          depth,
+          depth: 2,
           text,
           id: slugifyHeading(text),
         });
@@ -159,7 +188,13 @@ function parseTableRow(line) {
 }
 
 function isTableSeparatorLine(line) {
-  return /^\s*\|?(\s*:?-{2,}:?\s*\|)+\s*:?-{2,}:?\s*\|?\s*$/.test(line);
+  let trimmed = String(line || '').trim();
+  if (!trimmed.includes('|')) return false;
+  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+  const cells = trimmed.split('|');
+  if (cells.length < 2) return false;
+  return cells.every((cell) => /^:?-{2,}:?$/.test(cell.trim()));
 }
 
 function splitMarkdownWithTables(markdown) {

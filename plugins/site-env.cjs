@@ -18,7 +18,12 @@ const DEFAULT_ROUTING = {
 };
 
 function normalizeBaseUrl(rawBaseUrl) {
-  const trimmed = String(rawBaseUrl || '/').replace(/^\/+|\/+$/g, '');
+  const value = String(rawBaseUrl || '/');
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === '/') start += 1;
+  while (end > start && value[end - 1] === '/') end -= 1;
+  const trimmed = value.slice(start, end);
   return trimmed ? `/${trimmed}/` : '/';
 }
 

@@ -97,6 +97,21 @@ export function protectMdxSource(source) {
     );
   }
 
+function hasCenterOrRightTextAlign(style) {
+  if (typeof style !== 'string') return false;
+  const parts = style
+    .split(';')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  if (parts.length === 0) return false;
+  const last = parts[parts.length - 1];
+  const colonIdx = last.indexOf(':');
+  if (colonIdx === -1) return false;
+  const prop = last.slice(0, colonIdx).trim().toLowerCase();
+  const value = last.slice(colonIdx + 1).trim().toLowerCase();
+  return prop === 'text-align' && (value === 'center' || value === 'right');
+}
+
   function isAlignedHtmlBlock(node) {
     if (
       !['mdxJsxFlowElement', 'mdxJsxTextElement'].includes(node.type) ||
@@ -111,8 +126,7 @@ export function protectMdxSource(source) {
     );
     const style = styleAttribute?.value;
     const hasValidAlignment =
-      (typeof style === 'string' &&
-        /(?:^|;)\s*text-align\s*:\s*(?:center|right)\s*;?\s*$/i.test(style)) ||
+      hasCenterOrRightTextAlign(style) ||
       (style?.type === 'mdxJsxAttributeValueExpression' &&
         /^\{\s*textAlign\s*:\s*(['"])(?:center|right)\1\s*\}$/.test(
           style.value,

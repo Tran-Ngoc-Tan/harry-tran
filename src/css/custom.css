@@ -948,7 +948,6 @@ html[data-theme='dark']
   justify-content: space-between;
   text-align: left;
 
-  box-sizing: border-box;
   outline: none;
 
   cursor: pointer;
@@ -968,7 +967,6 @@ html[data-theme='dark']
 }
 
 .sections-menu-scrollButton {
-  height: 16px;
   width: 16px;
   display: flex;
   align-items: center;
