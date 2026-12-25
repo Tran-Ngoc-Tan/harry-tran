@@ -46,9 +46,20 @@ export function getMdxIslandSource(placeholder) {
   return currentIslandSources.get(placeholder.trim());
 }
 
+function createNonce() {
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 8);
+  }
+  const bytes = new Uint8Array(6);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 8);
+}
+
 export function registerMdxIsland(raw, kind = 'block') {
   const prefix = kind === 'block' ? 'MDXBLOCK' : 'MDXINLINE';
-  const nonce = Math.random().toString(36).slice(2, 10);
+  const nonce = createNonce();
   const placeholder = `${prefix}_${nonce}_${dynamicIslandCounter++}_END`;
   currentIslandSources.set(placeholder, raw);
   return { placeholder, raw };
@@ -127,7 +138,7 @@ export function protectMdxSource(source) {
   }
 
   collect(tree);
-  const nonce = Math.random().toString(36).slice(2, 10);
+  const nonce = createNonce();
   let markdown = source;
   const islands = [];
 
