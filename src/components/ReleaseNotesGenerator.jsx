@@ -74,13 +74,20 @@ function convertHtmlTagsInTextToReactTags(text) {
     const core = inner
       .slice(isClosing ? 1 : 0, isSelfClosing ? inner.length - 1 : inner.length)
       .trim();
-    const match = core.match(/^([a-z][a-z0-9-]*)([\s\S]*)$/);
+    let nameEnd = 0;
+    while (
+      nameEnd < core.length &&
+      /[a-z0-9-]/.test(core[nameEnd]) &&
+      (nameEnd > 0 || /[a-z]/.test(core[0]))
+    ) {
+      nameEnd += 1;
+    }
 
-    if (!match) {
+    if (nameEnd === 0) {
       out += input.slice(start, end + 1);
     } else {
-      const reactTagName = toPascalTag(match[1]);
-      const attributes = match[2] || '';
+      const reactTagName = toPascalTag(core.slice(0, nameEnd));
+      const attributes = core.slice(nameEnd);
       out += `<${isClosing ? '/' : ''}${reactTagName}${attributes}${
         isSelfClosing ? ' /' : ''
       }>`;
